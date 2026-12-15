@@ -42,33 +42,119 @@ class LabelOracle:
 
     ``noise`` models analyst mistakes: each flow's revealed label is flipped
     with that probability (fixed per flow, so a repeated query agrees).
+    ``costs`` models heterogeneous verification effort (default 1 unit per flow);
+    costs are read only for queried flows, so no unqueried flow's cost is touched.
     """
 
     def __init__(self, labels: np.ndarray, budget: int, noise: float = 0.0,
-                 rng: np.random.Generator | None = None):
+                 rng: np.random.Generator | None = None,
+                 costs: np.ndarray | None = None):
         labels = np.asarray(labels).astype(np.int64)
         if noise > 0:
             flips = (rng or np.random.default_rng(0)).random(len(labels)) < noise
             labels = np.where(flips, 1 - labels, labels)
         self._labels = labels
+        self._costs = None if costs is None else np.maximum(1, np.asarray(costs, dtype=np.int64))
         self.budget = int(budget)
         self.queried: list[int] = []
+        self.spent: int = 0
 
     @property
     def remaining(self) -> int:
-        return self.budget - len(self.queried)
+        return max(0, self.budget - self.spent)
 
     def query(self, indices) -> np.ndarray:
         indices = np.atleast_1d(np.asarray(indices, dtype=np.int64))
-        fresh = [int(i) for i in indices if int(i) not in self._seen]
-        if len(fresh) > self.remaining:
-            raise LabelBudgetExceeded(f"{len(fresh)} new queries, {self.remaining} left")
-        self.queried.extend(fresh)
+        seen = self._seen
+        fresh = []
+        for raw in indices:
+            idx = int(raw)
+            if idx not in seen:
+                fresh.append(idx)
+                seen.add(idx)
+        if self._costs is None:
+            if len(fresh) > self.remaining:
+                raise LabelBudgetExceeded(f"{len(fresh)} new queries, {self.remaining} left")
+            self.queried.extend(fresh)
+            self.spent += len(fresh)
+        else:
+            for idx in fresh:
+                if self.remaining <= 0:
+                    raise LabelBudgetExceeded(f"budget {self.budget} exhausted ({self.spent} spent)")
+                self.queried.append(idx)
+                self.spent += int(self._costs[idx])
         return self._labels[indices].astype(np.int64)
 
     @property
     def _seen(self) -> set[int]:
         return set(self.queried)
+
+
+COMPLEX_SUBTYPE_KEYWORDS = (
+    "brute", "patator", "ftp", "ssh", "web", "sql", "xss", "slow",
+    "infiltration", "backdoor", "exploit", "shellcode", "worm", "fuzzer",
+    "analysis", "heartbleed", "bot", "c2", "spam", "http",
+)
+
+
+def verification_costs(subtypes: np.ndarray | None, attack_score: np.ndarray | None,
+                       n_flows: int, model: str = "uniform", high_cost: int = 2) -> np.ndarray | None:
+    """Per-flow analyst verification cost (None for uniform unit cost)."""
+    if model == "uniform":
+        return None
+    high = max(1, int(high_cost))
+    if model == "boundary":
+        if attack_score is None or len(attack_score) != n_flows:
+            return np.ones(n_flows, dtype=np.int64)
+        ambiguous = np.abs(np.asarray(attack_score, dtype=float) - 0.5) < 0.25
+        return np.where(ambiguous, high, 1).astype(np.int64)
+    if model == "complexity":
+        if subtypes is None or len(subtypes) != n_flows:
+            return np.ones(n_flows, dtype=np.int64)
+        names = np.char.lower(np.asarray(subtypes, dtype=str))
+        hard = np.zeros(n_flows, dtype=bool)
+        for kw in COMPLEX_SUBTYPE_KEYWORDS:
+            hard |= np.char.find(names, kw) >= 0
+        return np.where(hard, high, 1).astype(np.int64)
+    raise ValueError(f"unknown verification cost model {model!r}")
+
+
+def select_adaptive_k(z: np.ndarray, budget: int, labels_per_test: int = 4,
+                      min_cluster: int = 10, seed: int = 0) -> int:
+    """Choose initial cluster count K_t without labels via budget-bounded Kneedle elbow.
+
+    Feasibility requires K_t + (r - 1) <= k so even the last screened cluster
+    can still complete r confirmation draws, and K_t <= |C_t| / (2 * min_cluster).
+    Within [2, K_max], Kneedle picks the elbow of k-means inertia on a <=512-flow
+    subsample of z.
+    """
+    n = len(z)
+    k_max = min(16, max(1, int(budget) - int(labels_per_test) + 1), max(1, n // max(2 * int(min_cluster), 1)))
+    if k_max <= 2:
+        return max(1, k_max)
+    rng = np.random.default_rng(seed)
+    sub = z[rng.choice(n, 512, replace=False)] if n > 512 else z
+    n_unique = len(np.unique(sub, axis=0))
+    k_max = min(k_max, n_unique)
+    if k_max <= 2:
+        return max(1, k_max)
+    options = sorted({k for k in (2, 3, 4, 6, 8, 10, 12, 16) if 2 <= k <= k_max} | {2, k_max})
+    if len(options) < 3:
+        return int(options[-1])
+    inertias = np.asarray(
+        [KMeans(n_clusters=k, init="k-means++", n_init=1, max_iter=30, random_state=seed).fit(sub).inertia_
+         for k in options],
+        dtype=float,
+    )
+    span_y = inertias[0] - inertias[-1]
+    if span_y <= 1e-12:
+        return int(options[0])
+    xn = (np.asarray(options, dtype=float) - options[0]) / (options[-1] - options[0])
+    yn = (inertias - inertias[-1]) / span_y
+    chord = 1.0 - xn
+    gap = chord - yn
+    best = int(np.argmax(gap))
+    return int(options[best]) if gap[best] > 0 else int(options[len(options) // 2])
 
 
 @dataclass
@@ -173,7 +259,13 @@ def ilab_queries(x: np.ndarray, candidates: np.ndarray, attack_score: np.ndarray
     """
     uncertain_budget = budget // 2
     order = np.argsort(np.abs(np.asarray(attack_score, dtype=float) - 0.5), kind="stable")
-    oracle.query(order[:uncertain_budget])
+    if oracle._costs is None:
+        oracle.query(order[:uncertain_budget])
+    else:
+        for idx in order[:uncertain_budget]:
+            if oracle.remaining <= 0:
+                break
+            oracle.query(int(idx))
     rare_budget = budget - len(oracle.queried)
     if rare_budget > 0 and len(candidates) >= 2:
         z = cluster_space(x[candidates])
@@ -270,7 +362,8 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
                                 space: str = "log", max_certified: int = 0,
                                 screen: str = "uniform", split_rule: str = "kmeans",
                                 attack_score: np.ndarray | None = None,
-                                acceptance: str = "all") -> Verification:
+                                acceptance: str = "all",
+                                k_rule: str = "fixed") -> Verification:
     """Screen clusters of ``candidates`` with one random label, confirm attack ones, spread certified attacks.
 
     Each cluster draws members uniformly at random without replacement, one
@@ -338,8 +431,15 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
             side = _partition(z[rest], 2, int(rng.integers(2**31)), clusterer)
         return [rest[side == c] for c in np.unique(side)]
 
+    if k_rule not in ("fixed", "adaptive"):
+        raise ValueError(f"unknown k_rule {k_rule!r}")
+    chosen_k = int(initial_clusters)
     if len(candidates) >= min_cluster:
-        assignment = _partition(z[candidates], initial_clusters, int(rng.integers(2**31)), clusterer)
+        if k_rule == "adaptive":
+            chosen_k = select_adaptive_k(
+                z[candidates], oracle.budget, labels_per_test=need,
+                min_cluster=min_cluster, seed=int(rng.integers(2**31)))
+        assignment = _partition(z[candidates], chosen_k, int(rng.integers(2**31)), clusterer)
         queue = [{"members": candidates[assignment == c], "drawn": [], "labels": []}
                  for c in np.unique(assignment)]
     certified, tests = [], []
@@ -388,6 +488,7 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
                         np.ones(len(propagated), dtype=np.int64),
                         diagnostics={"tests": tests, "certified_clusters": len(certified),
                                      "propagated": int(sum(map(len, certified))),
+                                     "initial_clusters_used": int(chosen_k),
                                      "records": records},
                         groups=list(certified))
 
@@ -419,10 +520,21 @@ def representative_propagation(x: np.ndarray, candidates: np.ndarray, oracle: La
 def uniform_knn_propagation(x: np.ndarray, candidates: np.ndarray, oracle: LabelOracle,
                             rng: np.random.Generator, *, budget: int) -> Verification:
     """Uniform fast labels over the window; each candidate takes its nearest verified flow's label."""
-    queried = rng.choice(len(x), size=min(budget, len(x)), replace=False)
-    labels = oracle.query(queried)
-    if not len(candidates) or not labels.any():
-        return Verification(queried, queried[labels == 1])
+    if oracle._costs is None:
+        queried = rng.choice(len(x), size=min(budget, len(x), oracle.remaining), replace=False)
+        labels = oracle.query(queried)
+    else:
+        pool = rng.permutation(len(x))
+        picked = []
+        for idx in pool:
+            if oracle.remaining <= 0:
+                break
+            oracle.query(int(idx))
+            picked.append(int(idx))
+        queried = np.asarray(picked, dtype=np.int64)
+        labels = oracle.query(queried) if len(queried) else np.empty(0, np.int64)
+    if not len(candidates) or not len(labels) or not labels.any():
+        return Verification(queried, queried[labels == 1] if len(labels) else queried)
     z = cluster_space(x)
     nearest = np.argmin(((z[candidates][:, None, :] - z[queried][None, :, :]) ** 2).sum(-1), axis=1)
     alarms = np.union1d(candidates[labels[nearest] == 1], queried[labels == 1])

@@ -49,6 +49,9 @@ class DataConfig:
     # prepared_npz only: feature columns removed at load time (shortcut
     # ablation); names absent from a stream's schema are ignored.
     drop_features: list[str] = field(default_factory=list)
+    # prepared_npz only: when > 0, reshape the chronological flow sequence into
+    # windows of this flow count while keeping identical warm-up and evaluated slices.
+    regranulate_window_size: int = 0
 
 
 @dataclass
@@ -334,6 +337,18 @@ class BaselineConfig:
     fast_lane_selftrain_cap: int = 256
     # fast_lane=anomaly: label-free Isolation Forest on labelled benign memory
     fast_lane_anomaly_alpha: float = 0.01
+    # Cluster-count selection rule: "fixed" uses fast_lane_clusters; "adaptive"
+    # chooses K_t per window without labels via budget-bounded Kneedle elbow.
+    fast_lane_k_rule: str = "fixed"
+    # Causal intra-window verification turnaround fraction tau in (0, 1):
+    # flows in [0, floor(tau*n)) are predicted by the base model only while the
+    # fast lane queries only that prefix and applies certified signatures to [floor(tau*n), n).
+    fast_lane_subwindow_delay: float = 0.0
+    # Analyst query cost model: "uniform" (1 unit/flow), "complexity" (stealth/app
+    # attacks cost fast_lane_high_cost units), or "boundary" (ambiguous flows near
+    # model threshold cost fast_lane_high_cost units).
+    fast_lane_cost_model: str = "uniform"
+    fast_lane_high_cost: int = 2
     ssf_label_budget: int = 256
     ssf_new_sample_weight: float = 3.0
     ssf_lwf_lambda: float = 0.5
@@ -539,6 +554,13 @@ class SotaConfig:
     arf_grace_period: int = 50
     arf_max_features: str = "sqrt"
     arf_leaf_prediction: str = "nba"  # mc (majority class) | nb | nba
+    # Hoeffding Adaptive Tree (Bifet & Gavalda, 2009; River).
+    hat_grace_period: int = 50
+    hat_leaf_prediction: str = "nba"
+    # Sliding-window / bounded-replay HistGradientBoosting (tabular GBDT NIDS).
+    gbdt_max_iter: int = 50
+    gbdt_max_leaf_nodes: int = 31
+    gbdt_learning_rate: float = 0.1
 
 
 @dataclass

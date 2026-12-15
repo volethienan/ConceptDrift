@@ -167,7 +167,7 @@ METHODS = {
 METHODS.update(REVISION_METHODS)
 
 # Budget-matched adaptations of published baselines (sota_adapters.py).
-SOTA_ADAPTER_METHODS = set(sota_adapters.ADAPTERS)
+SOTA_ADAPTER_METHODS = set(sota_adapters.ALL_ADAPTERS)
 METHODS.update(SOTA_ADAPTER_METHODS)
 
 REVISION_ROUTING_METHODS = REVISION_METHODS - {"revision_a10_ssf"}
@@ -3076,7 +3076,16 @@ class StreamingExperiment:
         if cfg.path is None:
             raise ValueError(f"data.path is required for source={cfg.source!r}")
         if cfg.source == "prepared_npz":
-            return load_prepared_stream(cfg.path, cfg.drop_features)
+            stream = load_prepared_stream(
+                cfg.path, cfg.drop_features, cfg.regranulate_window_size
+            )
+            if cfg.regranulate_window_size and stream.windows:
+                cfg.n_windows = len(stream.windows)
+                cfg.window_size = len(stream.windows[0].y)
+                cfg.warmup_windows = sum(
+                    1 for w in stream.windows if w.phase == "warmup"
+                )
+            return stream
         if cfg.source in {"nf_v3", "nf-unsw", "nf-cicids"}:
             return load_nf_v3_stream(
                 cfg.path,
@@ -4175,8 +4184,10 @@ class StreamingExperiment:
                     len(window.x), cfg.baselines.update_label_budget, seed
                 )
             rest = torch.from_numpy(np.setdiff1d(np.arange(len(window.x)), fast))
+            reserved_fast = max(len(fast), int(cfg.baselines.fast_label_budget))
+            bulk_budget = max(0, cfg.baselines.update_label_budget - reserved_fast)
             bulk = _label_blind_uniform_query_indices(
-                len(rest), cfg.baselines.update_label_budget - len(fast), seed
+                len(rest), bulk_budget, seed
             )
             return rest[bulk]
         if window.index not in self._query_scores:
@@ -4237,10 +4248,16 @@ class StreamingExperiment:
         horizon = int(cfg.fast_lane_horizon)
         if horizon < 0:
             raise ValueError("fast_lane_horizon must be >= 0")
+        sub_delay = float(cfg.fast_lane_subwindow_delay)
+        if not 0.0 <= sub_delay < 1.0:
+            raise ValueError("fast_lane_subwindow_delay must lie in [0.0, 1.0)")
+        if sub_delay > 0.0 and horizon != 0:
+            raise ValueError("fast_lane_subwindow_delay > 0 requires fast_lane_horizon == 0")
         started = time.perf_counter()
         predicted = self._last_predictions.copy()
         x = _tensor_to_numpy(window.x)
         y_true = _tensor_to_numpy(window.y).astype(np.int64)
+        cutoff = max(1, min(len(x) - 1, int(round(sub_delay * len(x))))) if sub_delay > 0.0 else len(x)
         model_benign = np.flatnonzero(predicted == 0)
         if cfg.fast_lane_candidates == "benign":
             candidates = model_benign
@@ -4248,18 +4265,24 @@ class StreamingExperiment:
             candidates = np.arange(len(x))
         else:
             raise ValueError(f"unknown fast_lane_candidates {cfg.fast_lane_candidates}")
+        if sub_delay > 0.0:
+            candidates = candidates[candidates < cutoff]
         seed = int(self.config.data.random_seed)
         rng = np.random.default_rng([seed, int(window.index), 7919])
+        costs = verified_propagation.verification_costs(
+            window.subtypes, self._last_attack_score, len(x),
+            model=str(cfg.fast_lane_cost_model), high_cost=int(cfg.fast_lane_high_cost))
         noise_model = str(cfg.fast_lane_noise_model)
         if noise_model == "independent":
             oracle = verified_propagation.LabelOracle(
                 y_true, budget, noise=float(cfg.fast_lane_label_noise),
-                rng=np.random.default_rng([seed, int(window.index), 104723]))
+                rng=np.random.default_rng([seed, int(window.index), 104723]),
+                costs=costs)
         else:
             analyst = verified_propagation.correlated_labels(
                 y_true, x, window.subtypes, noise_model, float(cfg.fast_lane_label_noise),
                 np.random.default_rng([seed, int(window.index), 104729]))
-            oracle = verified_propagation.LabelOracle(analyst, budget)
+            oracle = verified_propagation.LabelOracle(analyst, budget, costs=costs)
         # certificate memory (same-window lanes only): clusters raised in earlier
         # windows left signatures; model-benign flows inside one are alarmed without
         # new labels and leave the candidate set, so the budget goes to the rest.
@@ -4298,17 +4321,18 @@ class StreamingExperiment:
                 min_cluster=int(cfg.fast_lane_min_cluster), clusterer=str(cfg.fast_lane_clusterer),
                 space=str(cfg.fast_lane_space), max_certified=int(cfg.fast_lane_max_certified),
                 screen=str(cfg.fast_lane_screen), split_rule=str(cfg.fast_lane_split_rule),
-                attack_score=self._last_attack_score, acceptance=str(cfg.fast_lane_acceptance))
+                attack_score=self._last_attack_score, acceptance=str(cfg.fast_lane_acceptance),
+                k_rule=str(cfg.fast_lane_k_rule))
         elif kind == "ilab":
             result = verified_propagation.ilab_queries(
-                x, candidates, self._last_attack_score, oracle, rng, budget=budget,
+                x[:cutoff], candidates, self._last_attack_score[:cutoff], oracle, rng, budget=budget,
                 clusters=cfg.fast_lane_clusters)
         elif kind == "self_train":
             result = verified_propagation.Verification(empty, empty)
         elif kind == "uniform_knn":
-            result = verified_propagation.uniform_knn_propagation(x, candidates, oracle, rng, budget=budget)
+            result = verified_propagation.uniform_knn_propagation(x[:cutoff], candidates, oracle, rng, budget=budget)
         elif kind == "hierarchical":
-            result = verified_propagation.hierarchical_sampling(x, candidates, oracle, rng, budget=budget)
+            result = verified_propagation.hierarchical_sampling(x[:cutoff], candidates, oracle, rng, budget=budget)
         elif kind == "anomaly":
             if self._anomaly is None:
                 ref = reference()
@@ -4322,12 +4346,42 @@ class StreamingExperiment:
         if horizon and kind not in {"representative", "purity"}:
             raise ValueError("prospective fast lanes (horizon >= 1) need verified clusters")
         queried = np.asarray(oracle.queried, dtype=np.int64)
-        if len(queried) < budget:  # unused fast labels: uniform over the rest
-            rest = np.setdiff1d(np.arange(len(x)), queried)
-            queried = np.concatenate([queried, rng.choice(rest, budget - len(queried), replace=False)])
-        labels = oracle.query(queried)
+        if oracle.remaining > 0:  # unused fast budget: uniform over remaining allowed pool
+            rest = np.setdiff1d(np.arange(cutoff), queried)
+            if costs is None:
+                take = min(oracle.remaining, len(rest))
+                if take > 0:
+                    extra = rng.choice(rest, take, replace=False)
+                    oracle.query(extra)
+            else:
+                for idx in rng.permutation(rest):
+                    if oracle.remaining <= 0:
+                        break
+                    oracle.query(int(idx))
+            queried = np.asarray(oracle.queried, dtype=np.int64)
+        labels = oracle.query(queried) if len(queried) else np.empty(0, dtype=np.int64)
         due = self._fast_signatures.pop(window.index, [])
-        if horizon == 0:
+        if sub_delay > 0.0:
+            # Causal intra-window turnaround: prefix [0, cutoff) already elapsed;
+            # apply verified verdicts obtained on [0, cutoff) only to suffix [cutoff, n).
+            z_all = verified_propagation.cluster_space(x)
+            suffix_benign = model_benign[model_benign >= cutoff]
+            if result.groups:
+                sigs = verified_propagation.group_signatures(
+                    z_all, result.groups, float(cfg.fast_lane_radius_quantile))
+                alarms = verified_propagation.match_signatures(z_all, suffix_benign, sigs)
+            elif kind == "uniform_knn" and len(queried) and len(suffix_benign) and labels.any():
+                nearest = np.argmin(
+                    ((z_all[suffix_benign][:, None, :] - z_all[queried][None, :, :]) ** 2).sum(-1), axis=1)
+                alarms = suffix_benign[labels[nearest] == 1].astype(np.int64)
+            elif kind == "hierarchical" and len(result.alarms) and len(suffix_benign):
+                alarmed_prefix = np.setdiff1d(result.alarms, queried[labels == 0])
+                sigs = verified_propagation.group_signatures(
+                    z_all, [alarmed_prefix], float(cfg.fast_lane_radius_quantile)) if len(alarmed_prefix) else []
+                alarms = verified_propagation.match_signatures(z_all, suffix_benign, sigs)
+            else:
+                alarms = empty
+        elif horizon == 0:
             alarms = np.setdiff1d(np.union1d(result.alarms, remembered), queried)
             if memory:
                 fresh = verified_propagation.group_signatures(
@@ -4390,6 +4444,10 @@ class StreamingExperiment:
         self._fast_lane_row = {
             "fast_lane": kind,
             "fast_horizon": horizon,
+            "fast_subwindow_delay": sub_delay,
+            "fast_cost_model": str(cfg.fast_lane_cost_model),
+            "fast_budget_spent": int(oracle.spent),
+            "fast_k_used": int(result.diagnostics.get("initial_clusters_used", cfg.fast_lane_clusters)),
             "fast_labels": int(len(queried)),
             "fast_alarms_added": int(len(new_alarms)),
             "fast_alarms_benign": int((y_true[new_alarms] == 0).sum()),
@@ -4409,13 +4467,13 @@ class StreamingExperiment:
         self._fast_lane_row = {}
         if int(self.config.baselines.fast_label_budget) <= 0:
             return metrics
-        if self.config.dasp.baseline != "arf_adapted":
-            raise ValueError(f"fast_label_budget is supported for online_mlp, experience_replay and arf, not {self.config.dasp.baseline}")
+        if self.config.dasp.baseline not in SOTA_ADAPTER_METHODS:
+            raise ValueError(f"fast_label_budget is supported for online_mlp, experience_replay and sota adapters, not {self.config.dasp.baseline}")
         if self.config.baselines.fast_lane == "anomaly":
             raise ValueError("the anomaly lane needs the neural learner's labelled memory")
 
         def train(train_x, train_y, memory_x, memory_y) -> int:
-            adapter.update(train_x, torch.arange(len(train_x)), train_y)
+            adapter.fast_update(train_x, train_y)
             return 0
 
         return self._fast_lane_core(window, metrics, n_classes, train, lambda: None)

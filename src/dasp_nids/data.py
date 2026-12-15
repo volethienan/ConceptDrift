@@ -30,7 +30,9 @@ class PreparedStream:
 
 
 def load_prepared_stream(
-    path: str | Path, drop_features: list[str] | tuple[str, ...] = ()
+    path: str | Path,
+    drop_features: list[str] | tuple[str, ...] = (),
+    regranulate_window_size: int = 0,
 ) -> PreparedStream:
     """Load a frozen, leakage-audited stream artifact.
 
@@ -91,6 +93,32 @@ def load_prepared_stream(
     }.items():
         if values is not None and values.shape != y.shape:
             raise ValueError(f"Prepared {name} must have shape {y.shape}")
+
+    if regranulate_window_size and int(regranulate_window_size) != x.shape[1]:
+        target_w = int(regranulate_window_size)
+        if target_w <= 0:
+            raise ValueError("regranulate_window_size must be >= 0")
+        total_flows = x.shape[0] * x.shape[1]
+        warmup_flows = int((phases == "warmup").sum()) * x.shape[1]
+        if total_flows % target_w != 0 or warmup_flows % target_w != 0:
+            raise ValueError(
+                f"Stream of {x.shape[0]}x{x.shape[1]} flows ({warmup_flows} warm-up) "
+                f"is not divisible by regranulate_window_size={target_w}"
+            )
+        target_t = total_flows // target_w
+        target_warm = warmup_flows // target_w
+        x = np.ascontiguousarray(x.reshape(target_t, target_w, x.shape[2]))
+        y = np.ascontiguousarray(y.reshape(target_t, target_w))
+        if subtypes is not None:
+            subtypes = np.ascontiguousarray(subtypes.reshape(target_t, target_w))
+        if source_ids is not None:
+            source_ids = np.ascontiguousarray(source_ids.reshape(target_t, target_w))
+        if timestamps is not None:
+            timestamps = np.ascontiguousarray(timestamps.reshape(target_t, target_w))
+        phases = np.asarray(
+            ["warmup" if idx < target_warm else "chronological" for idx in range(target_t)],
+            dtype=phases.dtype,
+        )
 
     windows: list[StreamWindow] = []
     for index in range(len(x)):

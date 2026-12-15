@@ -1,0 +1,229 @@
+"""Unit and anti-leakage tests for the JTIT Round-1 major-revision extensions."""
+from __future__ import annotations
+
+import dataclasses
+from pathlib import Path
+
+import numpy as np
+import pytest
+import torch
+
+from dasp_nids import verified_propagation as vp
+from dasp_nids.config import load_config
+from dasp_nids.data import load_prepared_stream
+from dasp_nids.runner import StreamingExperiment
+from tests.test_fast_lane import config, recorder
+
+
+def test_adaptive_k_respects_budget_and_finds_modes():
+    rng = np.random.default_rng(7)
+    blobs = np.vstack([rng.normal(loc, 0.2, (80, 5)) for loc in (-8.0, -3.0, 2.0, 7.0)])
+    k16 = vp.select_adaptive_k(blobs, budget=16, labels_per_test=4, min_cluster=10, seed=1)
+    assert 2 <= k16 <= 13
+    k4 = vp.select_adaptive_k(blobs, budget=4, labels_per_test=4, min_cluster=10, seed=1)
+    assert k4 == 1
+    small = rng.normal(0, 1, (25, 4))
+    assert vp.select_adaptive_k(small, budget=16, labels_per_test=4, min_cluster=10, seed=1) <= 2
+
+
+def test_heterogeneous_oracle_spends_weighted_budget_without_leaking():
+    y = np.array([0, 1, 1, 0, 1, 0, 1, 1], dtype=np.int64)
+    costs = np.array([1, 2, 2, 1, 3, 1, 2, 2], dtype=np.int64)
+    oracle = vp.LabelOracle(y, budget=5, costs=costs)
+    assert int(oracle.query(1)[0]) == 1 and oracle.spent == 2 and oracle.remaining == 3
+    assert int(oracle.query(1)[0]) == 1 and oracle.spent == 2  # repeated query is free
+    assert int(oracle.query(4)[0]) == 1 and oracle.spent == 5 and oracle.remaining == 0
+    with pytest.raises(vp.LabelBudgetExceeded):
+        oracle.query(0)
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        {"baselines.fast_lane_k_rule": "adaptive"},
+        {"baselines.fast_lane_subwindow_delay": 0.25},
+        {"baselines.fast_lane_subwindow_delay": 0.50, "baselines.fast_lane": "representative"},
+        {"baselines.fast_lane_subwindow_delay": 0.50, "baselines.fast_lane": "uniform_knn"},
+        {"baselines.fast_lane_cost_model": "complexity", "baselines.fast_lane_high_cost": 2},
+        {"baselines.fast_lane_cost_model": "boundary", "baselines.fast_lane_high_cost": 2},
+    ],
+)
+def test_revision_fast_lane_variants_never_leak_unqueried_labels(tmp_path, extra, monkeypatch):
+    fast, bulk, predictions = recorder(monkeypatch)
+
+    def build(name):
+        cfg = config(tmp_path, name, "purity", fast=8)
+        for key, value in extra.items():
+            section, field = key.split(".")
+            setattr(getattr(cfg, section), field, value)
+        return cfg
+
+    windows = StreamingExperiment(build("clean")).run().windows
+    evaluated = windows[~windows.warmup.astype(bool)]
+    # Bulk delayed queries never exceed 32 - 8 = 24 even when heterogeneous cost yields < 8 fast labels
+    assert set(evaluated.ground_truth_update_labels) <= {24}
+    if extra.get("baselines.fast_lane_subwindow_delay", 0.0) > 0:
+        tau = extra["baselines.fast_lane_subwindow_delay"]
+        cutoff = int(round(tau * 4096))
+        for chosen in fast["clean"].values():
+            assert (chosen < cutoff).all(), "sub-window causal lane queried a flow after cutoff"
+
+    original = StreamingExperiment._load_stream
+
+    def corrupted(self):
+        stream = original(self)
+        out = []
+        for window in stream.windows:
+            keep = torch.zeros(len(window.y), dtype=torch.bool)
+            for source in (fast, bulk):
+                if window.index in source["clean"]:
+                    keep[torch.from_numpy(np.asarray(source["clean"][window.index]))] = True
+            if window.index not in fast["clean"]:
+                keep[:] = True
+            out.append(dataclasses.replace(window, y=torch.where(keep, window.y, 1 - window.y)))
+        return dataclasses.replace(stream, windows=out)
+
+    monkeypatch.setattr(StreamingExperiment, "_load_stream", corrupted)
+    StreamingExperiment(build("flipped")).run()
+    for index in predictions["clean"]:
+        np.testing.assert_array_equal(predictions["clean"][index], predictions["flipped"][index])
+
+
+@pytest.mark.parametrize("method", ["hat_adapted", "gbdt_adapted", "soul_adapted"])
+def test_new_sota_adapters_and_fast_lane_pairing(tmp_path, method):
+    cfg = config(tmp_path, f"{method}_run", "purity", fast=8, method=method)
+    cfg.data.n_windows = 6
+    cfg.data.window_size = 256
+    cfg.sota.epochs = 1
+    cfg.sota.warmup_epochs = 1
+    cfg.sota.gbdt_max_iter = 10
+    windows = StreamingExperiment(cfg).run().windows
+    evaluated = windows[~windows.warmup.astype(bool)]
+    assert set(evaluated.fast_labels) == {8}
+    assert set(evaluated.ground_truth_update_labels.dropna()) <= {24}
+
+
+@pytest.mark.parametrize("method", ["hat_adapted", "gbdt_adapted"])
+def test_extra_sota_adapters_never_leak_unqueried_labels(tmp_path, method, monkeypatch):
+    queried: dict[str, dict[int, set[int]]] = {}
+    orig_lane = StreamingExperiment._fast_lane_adapter
+    orig_query = StreamingExperiment._query_indices
+
+    def spy_lane(self, adapter, window, metrics, n_classes):
+        out = orig_lane(self, adapter, window, metrics, n_classes)
+        run = self.config.output.run_name
+        if window.index in self._fast_queries:
+            queried.setdefault(run, {}).setdefault(window.index, set()).update(
+                int(i) for i in self._fast_queries[window.index]
+            )
+        return out
+
+    def spy_query(self, window):
+        chosen = orig_query(self, window)
+        run = self.config.output.run_name
+        queried.setdefault(run, {}).setdefault(window.index, set()).update(
+            int(i) for i in chosen.tolist()
+        )
+        return chosen
+
+    def build(name):
+        cfg = config(tmp_path, f"{method}_{name}", "purity", fast=8, method=method)
+        cfg.data.n_windows = 6
+        cfg.data.window_size = 256
+        cfg.training.label_delay = 1
+        cfg.sota.gbdt_max_iter = 10
+        return cfg
+
+    monkeypatch.setattr(StreamingExperiment, "_fast_lane_adapter", spy_lane)
+    monkeypatch.setattr(StreamingExperiment, "_query_indices", spy_query)
+    clean_key = f"{method}_clean"
+    clean = StreamingExperiment(build("clean")).run().windows
+    original = StreamingExperiment._load_stream
+
+    def corrupted(self):
+        stream = original(self)
+        cfg = self.config
+        out = []
+        for window in stream.windows:
+            if window.index < cfg.data.warmup_windows:
+                out.append(window)
+                continue
+            keep = torch.zeros(len(window.y), dtype=torch.bool)
+            q_idx = sorted(queried.get(clean_key, {}).get(window.index, set()))
+            if q_idx:
+                keep[q_idx] = True
+            out.append(dataclasses.replace(window, y=torch.where(keep, window.y, 1 - window.y)))
+        return dataclasses.replace(stream, windows=out)
+
+    monkeypatch.setattr(StreamingExperiment, "_load_stream", corrupted)
+    flipped = StreamingExperiment(build("flipped")).run().windows
+    assert list(clean.prediction_digest) == list(flipped.prediction_digest)
+    evaluated = ~clean.warmup.astype(bool)
+    assert not np.allclose(clean.macro_f1[evaluated], flipped.macro_f1[evaluated])
+
+
+def test_gbdt_handles_all_benign_warmup(tmp_path):
+    """CIC-IDS2017 and CTU-13 start with 100% benign warm-up windows."""
+    cfg = config(tmp_path, "gbdt_benign_warm", "purity", fast=8, method="gbdt_adapted")
+    cfg.data.n_windows = 6
+    cfg.data.window_size = 256
+    cfg.sota.gbdt_max_iter = 10
+    original = StreamingExperiment._load_stream
+
+    def benign_warmup(self):
+        stream = original(self)
+        out = [
+            dataclasses.replace(w, y=torch.zeros_like(w.y)) if w.index < cfg.data.warmup_windows else w
+            for w in stream.windows
+        ]
+        return dataclasses.replace(stream, windows=out)
+
+    StreamingExperiment._load_stream_orig = original
+    cfg_run = StreamingExperiment(cfg)
+    cfg_run._load_stream = lambda: benign_warmup(cfg_run)
+    res = cfg_run.run()
+    assert len(res.windows) == 6
+
+
+def test_regranulate_window_size_preserves_exact_flows(tmp_path):
+    npz_path = tmp_path / "toy_stream.npz"
+    rng = np.random.default_rng(11)
+    x = rng.normal(0, 1, (8, 64, 6)).astype(np.float32)
+    y = rng.integers(0, 2, (8, 64), dtype=np.int64)
+    sub = np.where(y == 1, "dos", "benign").astype("<U16")
+    phases = np.asarray(["warmup", "warmup", *(["chronological"] * 6)], dtype="<U24")
+    np.savez_compressed(
+        npz_path,
+        x=x,
+        y=y,
+        subtypes=sub,
+        phases=phases,
+        feature_names=np.asarray([f"f{i}" for i in range(6)]),
+        class_names=np.asarray(["Benign", "Attack"]),
+    )
+    base = load_prepared_stream(npz_path)
+    half = load_prepared_stream(npz_path, regranulate_window_size=32)
+    double = load_prepared_stream(npz_path, regranulate_window_size=128)
+    assert len(half.windows) == 16 and sum(w.phase == "warmup" for w in half.windows) == 4
+    assert len(double.windows) == 4 and sum(w.phase == "warmup" for w in double.windows) == 1
+    base_eval_y = torch.cat([w.y for w in base.windows if w.phase != "warmup"])
+    half_eval_y = torch.cat([w.y for w in half.windows if w.phase != "warmup"])
+    double_eval_y = torch.cat([w.y for w in double.windows if w.phase != "warmup"])
+    assert torch.equal(base_eval_y, half_eval_y) and torch.equal(base_eval_y, double_eval_y)
+
+
+def test_jtit_revision_runner_plan_counts():
+    from tools.run_jtit_revision import build_jobs, parser
+
+    args = parser().parse_args(["--suite", "all"])
+    jobs = build_jobs(args)
+    assert len(jobs) > 7000
+    assert {j["dataset"] for j in jobs} == {
+        "nf-unsw-nb15-v3",
+        "nf-cse-cic-ids2018-v3",
+        "nf-ton-iot-v3",
+        "cic-ids2017",
+        "cidds-001",
+        "cic-ids2017-improved",
+        "ctu-13",
+    }

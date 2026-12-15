@@ -47,6 +47,7 @@ import torch.nn.functional as F
 from scipy import optimize
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
+from sklearn.ensemble import HistGradientBoostingClassifier
 
 ADAPTER_VERSION = "sota-adapters-20261019-r0"
 ATTACK = 1
@@ -180,6 +181,20 @@ class Adapter:
         y_query = _np(y_query).astype(np.int64)
         self.recent.append((x[query], y_query))
         return self._update(x, query, y_query)
+
+    def fast_update(self, x_fast: torch.Tensor, y_fast: torch.Tensor) -> dict:
+        """Incremental update from selective same-window fast-lane queries.
+
+        Selective candidate-pool probes are non-uniform, so they are excluded
+        from ``self.recent`` (which stores uniform delayed queries used for
+        operating-point calibration by thresholded detectors such as SOUL).
+        """
+        xf = self.transform(_np(x_fast).astype(np.float32))
+        yf = _np(y_fast).astype(np.int64)
+        return self._fast_update(xf, yf)
+
+    def _fast_update(self, x_fast: np.ndarray, y_fast: np.ndarray) -> dict:
+        return self._update(x_fast, np.arange(len(x_fast), dtype=np.int64), y_fast)
 
     def _fit_scaler(self, x: np.ndarray) -> None:
         pass
@@ -447,7 +462,7 @@ class CNDIDSAdapter(TorchAdapter):
 
         order = self.rng.permutation(len(x))
         x, y = torch.from_numpy(x[order]), torch.from_numpy(y[order])
-        split = len(x) // 5
+        split = max(1, len(x) // 5) if len(x) >= 5 else 0
         val_x, val_y, tr_x, tr_y = x[:split], y[:split], x[split:], y[split:]
         optimizer = torch.optim.Adam(self.net.parameters(), lr=self.cfg.training.learning_rate)
         best, best_state, processed = np.inf, copy.deepcopy(self.net.state_dict()), 0
@@ -713,6 +728,16 @@ class SOULAdapter(TorchAdapter):
                 "gpm_protected_fraction": float(np.mean([p / layer.in_features for p, layer
                                                          in zip(protected, self.model.layers)])) if protected else 0.0}
 
+    def _fast_update(self, x_fast, y_fast):
+        # Deposit verified fast-lane labels into SOUL's class-balanced replay memory
+        # and GPM subspace so they are trained in lockstep with threshold calibration
+        # on scheduled SOUL updates without destabilising uncalibrated self-distillation.
+        if not len(x_fast):
+            return {"gradient_evaluations": 0, "sample_updates": 0}
+        self.memory.add(x_fast, y_fast)
+        self._grow_gpm(x_fast, y_fast)
+        return {"gradient_evaluations": 0, "sample_updates": int(len(x_fast))}
+
 
 # ------------------------------------------------------------------------- ARF
 class ARFAdapter(Adapter):
@@ -769,8 +794,128 @@ class ARFAdapter(Adapter):
                 "internal_warnings": self._counter("n_warnings_detected")}
 
 
-ADAPTERS = {cls.method: cls for cls in (AOCIDSAdapter, CNDIDSAdapter, SOULAdapter, ARFAdapter)}
+# ------------------------------------------------------------------------- HAT
+class HATAdapter(Adapter):
+    """Hoeffding Adaptive Tree (Bifet & Gavalda, IDA 2009) via River."""
+
+    method = "hat_adapted"
+
+    def __init__(self, cfg, n_features, n_classes, seed):
+        super().__init__(cfg, n_features, n_classes, seed)
+        try:
+            from river import tree
+        except ImportError as error:  # pragma: no cover
+            raise RuntimeError("hat_adapted needs River: pip install river==0.23.0") from error
+        self.model = tree.HoeffdingAdaptiveTreeClassifier(
+            grace_period=cfg.sota.hat_grace_period,
+            leaf_prediction=cfg.sota.hat_leaf_prediction,
+            seed=seed,
+        )
+        self.ready = True
+
+    @staticmethod
+    def _records(x: np.ndarray) -> list[dict[int, float]]:
+        return [dict(enumerate(row.tolist())) for row in x]
+
+    def _learn(self, x: np.ndarray, y: np.ndarray) -> int:
+        for record, label in zip(self._records(x), y.tolist()):
+            self.model.learn_one(record, int(label))
+        return len(y)
+
+    def warmup(self, x, y):
+        return {"sample_updates": self._learn(_np(x).astype(np.float32), _np(y).astype(np.int64))}
+
+    def end_warmup(self):
+        return {}
+
+    def _predict(self, x):
+        probabilities = [self.model.predict_proba_one(record) for record in self._records(x)]
+        scores = np.asarray([p.get(ATTACK, 0.0) for p in probabilities])
+        predictions = np.asarray([int(p.get(ATTACK, 0.0) > p.get(0, 0.0)) for p in probabilities])
+        return predictions.astype(np.int64), scores
+
+    def model_bytes(self) -> int:
+        import pickle
+        return len(pickle.dumps(self.model, protocol=pickle.HIGHEST_PROTOCOL))
+
+    def _update(self, x, query, y_query):
+        return {"sample_updates": self._learn(x[query], y_query)}
+
+
+# ------------------------------------------------------------------------ GBDT
+class GBDTAdapter(Adapter):
+    """Bounded-replay HistGradientBoostingClassifier (tabular GBDT NIDS baseline)."""
+
+    method = "gbdt_adapted"
+
+    def __init__(self, cfg, n_features, n_classes, seed):
+        super().__init__(cfg, n_features, n_classes, seed)
+        self.memory = ClassBalancedStore(cfg.dasp.memory_size, n_classes, seed + 23)
+        self.model: HistGradientBoostingClassifier | None = None
+        self._constant_class: int = 0
+
+    def _refit(self, extra_x: np.ndarray | None = None, extra_y: np.ndarray | None = None) -> int:
+        mem_x, mem_y = self.memory.arrays()
+        if extra_x is not None and len(extra_x):
+            all_x = np.concatenate([mem_x, extra_x]) if len(mem_x) else extra_x
+            all_y = np.concatenate([mem_y, extra_y]) if len(mem_y) else extra_y
+        else:
+            all_x, all_y = mem_x, mem_y
+        if not len(all_y):
+            self.model = None
+            self._constant_class = 0
+            return 0
+        classes = np.unique(all_y)
+        if len(classes) < 2 or min(int((all_y == c).sum()) for c in classes) < 2:
+            self.model = None
+            self._constant_class = int(classes[0]) if len(classes) == 1 else int(np.bincount(all_y).argmax())
+            return len(all_y)
+        clf = HistGradientBoostingClassifier(
+            max_iter=self.cfg.sota.gbdt_max_iter,
+            max_leaf_nodes=self.cfg.sota.gbdt_max_leaf_nodes,
+            learning_rate=self.cfg.sota.gbdt_learning_rate,
+            min_samples_leaf=max(2, min(20, len(all_y) // 10)),
+            random_state=self.seed,
+        )
+        clf.fit(all_x, all_y)
+        self.model = clf
+        return len(all_y)
+
+    def _fit_warmup(self, x, y):
+        self.memory.add(x, y)
+        used = self._refit()
+        return {"sample_updates": used}
+
+    def _predict(self, x):
+        if self.model is None:
+            pred = np.full(len(x), self._constant_class, dtype=np.int64)
+            return pred, pred.astype(float)
+        proba = self.model.predict_proba(x)[:, ATTACK]
+        return (proba >= 0.5).astype(np.int64), proba
+
+    def model_bytes(self) -> int:
+        import pickle
+        return 0 if self.model is None else len(pickle.dumps(self.model, protocol=pickle.HIGHEST_PROTOCOL))
+
+    def _update(self, x, query, y_query):
+        qx = x[query]
+        used = self._refit(qx, y_query)
+        self.memory.add(qx, y_query)
+        return {"sample_updates": used}
+
+
+ADAPTERS = {
+    cls.method: cls
+    for cls in (AOCIDSAdapter, CNDIDSAdapter, SOULAdapter, ARFAdapter)
+}
+
+EXTRA_ADAPTERS = {
+    cls.method: cls
+    for cls in (HATAdapter, GBDTAdapter)
+}
+
+ALL_ADAPTERS = ADAPTERS | EXTRA_ADAPTERS
 
 
 def build(cfg, n_features: int, n_classes: int, seed: int) -> Adapter:
-    return ADAPTERS[cfg.dasp.baseline](cfg, n_features, n_classes, seed)
+    return ALL_ADAPTERS[cfg.dasp.baseline](cfg, n_features, n_classes, seed)
