@@ -1,0 +1,68 @@
+{
+  "environment": {
+    "python": "3.12.3",
+    "platform": "Linux-6.8.0-117-generic-x86_64-with-glibc2.39",
+    "processor": "x86_64",
+    "logical_cpu_count": 96,
+    "torch": "2.15.0+cpu",
+    "numpy": "1.26.4",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.10.0",
+    "scipy": "1.17.1",
+    "pyyaml": "6.0.5",
+    "psutil": "7.2.2",
+    "device": "cpu",
+    "torch_threads": 1
+  },
+  "scope": "Post-warm-up windows from runs with all phase timings. Total sums prediction/decision, fast lane, and update attributed to the labeled window. Means and per-run p95 values are averaged across the same runs per condition.",
+  "per_condition_seconds": [
+    {
+      "condition": "er+purity@d5_k16_tau50_cost_bound2",
+      "fast_lane_seconds_per_window": 0.06079638385336789,
+      "window_total_seconds_mean": 0.09940902460980888,
+      "window_total_seconds_p95": 0.11085444742554991,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er+purity@d5_k16_tau50_cost_bound2_noise10",
+      "fast_lane_seconds_per_window": 0.0620750858144472,
+      "window_total_seconds_mean": 0.09998754376170418,
+      "window_total_seconds_p95": 0.10980116144288316,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er+purity_majority@d5_k16_tau50_cost_bound2",
+      "fast_lane_seconds_per_window": 0.059687649701178645,
+      "window_total_seconds_mean": 0.09765513218525369,
+      "window_total_seconds_p95": 0.10650045328825285,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er+purity_majority@d5_k16_tau50_cost_bound2_noise10",
+      "fast_lane_seconds_per_window": 0.06129306111057905,
+      "window_total_seconds_mean": 0.09905116455047377,
+      "window_total_seconds_p95": 0.10835538863928768,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er+representative@d5_k16_tau50_cost_bound2",
+      "fast_lane_seconds_per_window": 0.06251844811130362,
+      "window_total_seconds_mean": 0.10207560441307968,
+      "window_total_seconds_p95": 0.11786852168229704,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er+representative@d5_k16_tau50_cost_bound2_noise10",
+      "fast_lane_seconds_per_window": 0.06267712582258451,
+      "window_total_seconds_mean": 0.10203249883909127,
+      "window_total_seconds_p95": 0.11425847849498179,
+      "runs": 45,
+      "datasets": 3
+    }
+  ]
+}
