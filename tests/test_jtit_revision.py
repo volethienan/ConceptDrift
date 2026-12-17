@@ -328,3 +328,53 @@ def test_jtit_latency_cost_plan_has_270_matched_runs():
             assert setting["baselines.fast_lane_subwindow_delay"] == 0.50
             assert setting["baselines.fast_lane_cost_model"] == "boundary"
             assert setting["baselines.fast_lane_high_cost"] == 2
+
+
+def test_jtit_latency_control_plan_matches_e6():
+    from tools.run_jtit_revision import build_jobs, parser
+
+    def jobs(suite):
+        return build_jobs(parser().parse_args(["--suite", suite]))
+
+    def pair(job):
+        return job["dataset"], job["stream_seed"], job["model_seed"]
+
+    reference = {
+        pair(job): job["overrides"] for job in jobs("e6_latency_cost")
+        if job["condition"] == "er+purity@d5_k16_tau50_cost_bound2_noise10"
+    }
+    controls = jobs("e7_latency_controls")
+    assert len(controls) == 90
+    for control in controls:
+        counterpart = reference[pair(control)]
+        settings = control["overrides"]
+        if settings["baselines.fast_label_budget"]:
+            assert settings == counterpart | {"baselines.fast_lane_suppress_suffix_alarms": True}
+        else:
+            for key in ("data.regranulate_window_size", "training.label_delay",
+                        "baselines.update_label_budget", "baselines.fast_lane_subwindow_delay"):
+                assert settings[key] == counterpart[key]
+    assert all(job["suite"] != "e7_latency_controls" for job in jobs("all"))
+
+
+def test_jtit_alarm_toggle_preserves_fast_and_bulk_queries(tmp_path, monkeypatch):
+    fast, bulk, predictions = recorder(monkeypatch)
+    for name, budget, suppress in (("full", 8, False), ("no_alarms", 8, True), ("delayed", 0, False)):
+        cfg = config(tmp_path, name, "purity", fast=budget)
+        cfg.baselines.fast_lane_subwindow_delay = 0.5
+        cfg.baselines.fast_lane_cost_model = "boundary"
+        cfg.baselines.fast_lane_label_noise = 0.10
+        cfg.baselines.fast_lane_suppress_suffix_alarms = suppress
+        windows = StreamingExperiment(cfg).run().windows
+        evaluated = windows[~windows.warmup.astype(bool)]
+        cutoff = cfg.data.window_size // 2
+        counts = evaluated[[f"suffix_attack_{k}" for k in ("tp", "fn", "fp", "tn")]]
+        assert (counts.sum(axis=1) == cutoff).all()
+        if suppress:
+            assert (evaluated.fast_alarms_added == 0).all()
+        if not budget:
+            assert set(evaluated.ground_truth_update_labels) == {32}
+    for index in fast["full"]:
+        np.testing.assert_array_equal(fast["full"][index], fast["no_alarms"][index])
+        np.testing.assert_array_equal(bulk["full"][index], bulk["no_alarms"][index])
+        np.testing.assert_array_equal(predictions["full"][index][:cutoff], predictions["no_alarms"][index][:cutoff])

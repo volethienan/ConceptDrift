@@ -1482,6 +1482,10 @@ def _update_v18_guard_history(
     )
 
 
+def _subwindow_cutoff(size: int, fraction: float) -> int:
+    return max(1, min(size - 1, int(round(fraction * size))))
+
+
 def _confusion_counts(prefix: str, y_true: np.ndarray, predicted: np.ndarray) -> dict[str, int]:
     """Binary attack-vs-benign confusion counts under ``prefix``."""
     attack, alarm = y_true != 0, predicted != 0
@@ -4209,7 +4213,16 @@ class StreamingExperiment:
     ) -> dict[str, float | int]:
         """Fast lane for the neural learners (see ``_fast_lane_core``)."""
         self._fast_lane_row = {}
-        if int(self.config.baselines.fast_label_budget) <= 0:
+        cfg = self.config.baselines
+        if int(cfg.fast_label_budget) <= 0:
+            sub_delay = float(cfg.fast_lane_subwindow_delay)
+            if not 0.0 <= sub_delay < 1.0:
+                raise ValueError("fast_lane_subwindow_delay must lie in [0.0, 1.0)")
+            if sub_delay > 0.0:
+                cutoff = _subwindow_cutoff(len(window.x), sub_delay)
+                metrics = metrics | _confusion_counts(
+                    "suffix_", _tensor_to_numpy(window.y)[cutoff:], self._last_predictions[cutoff:],
+                )
             return metrics
         method = self.config.dasp.baseline
         if method not in {"online_mlp", "experience_replay"}:
@@ -4253,11 +4266,13 @@ class StreamingExperiment:
             raise ValueError("fast_lane_subwindow_delay must lie in [0.0, 1.0)")
         if sub_delay > 0.0 and horizon != 0:
             raise ValueError("fast_lane_subwindow_delay > 0 requires fast_lane_horizon == 0")
+        if cfg.fast_lane_suppress_suffix_alarms and (sub_delay == 0.0 or cfg.fast_lane_pseudo_labels):
+            raise ValueError("suppressing suffix alarms requires sub-window scoring without pseudo-label training")
         started = time.perf_counter()
         predicted = self._last_predictions.copy()
         x = _tensor_to_numpy(window.x)
         y_true = _tensor_to_numpy(window.y).astype(np.int64)
-        cutoff = max(1, min(len(x) - 1, int(round(sub_delay * len(x))))) if sub_delay > 0.0 else len(x)
+        cutoff = _subwindow_cutoff(len(x), sub_delay) if sub_delay > 0.0 else len(x)
         model_benign = np.flatnonzero(predicted == 0)
         if cfg.fast_lane_candidates == "benign":
             candidates = model_benign
@@ -4361,7 +4376,9 @@ class StreamingExperiment:
             queried = np.asarray(oracle.queried, dtype=np.int64)
         labels = oracle.query(queried) if len(queried) else np.empty(0, dtype=np.int64)
         due = self._fast_signatures.pop(window.index, [])
-        if sub_delay > 0.0:
+        if cfg.fast_lane_suppress_suffix_alarms:
+            alarms = empty
+        elif sub_delay > 0.0:
             # Causal intra-window turnaround: prefix [0, cutoff) already elapsed;
             # apply verified verdicts obtained on [0, cutoff) only to suffix [cutoff, n).
             z_all = verified_propagation.cluster_space(x)

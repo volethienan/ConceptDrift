@@ -22,6 +22,8 @@ plus four unseen evaluation datasets, including CIC-IDS2017-Improved and CTU-13)
   * ``e6_latency_cost``   : Targeted follow-up crossing sub-window label delay
                             with weighted cost and clean or noisy verification.
                             Run explicitly. The legacy ``all`` plan remains E1–E5.
+  * ``e7_latency_controls`` : Delayed-only and fast-verification-without-
+                               suffix-alarms controls on the E6 scoring flows.
 
 Shards never contend on a shared plan file during ``--execute``, so 28 parallel
 workers start cleanly on both Linux and Windows:
@@ -70,7 +72,7 @@ NEW_DATASETS = ("cic-ids2017-improved", "ctu-13")
 ALL_DATASETS = tuple(DATASET_SEEDS)
 MODEL_SEEDS = (91, 92, 93, 94, 95)
 ORIGINAL_SUITES = ("e1_sota", "e2_latency_window", "e3_adaptive_k", "e4_cost", "e5_new_datasets")
-SUITES = (*ORIGINAL_SUITES, "e6_latency_cost", "all")
+SUITES = (*ORIGINAL_SUITES, "e6_latency_cost", "e7_latency_controls", "all")
 LATENCY_COST_DATASETS = ("nf-cse-cic-ids2018-v3", "cidds-001", "ctu-13")
 
 
@@ -358,6 +360,29 @@ def suite_e6_latency_cost(ov) -> list[tuple[str, str, dict, tuple[str, ...]]]:
     ]
 
 
+def suite_e7_latency_controls(ov) -> list[tuple[str, str, dict, tuple[str, ...]]]:
+    """Match E6's scoring suffix and isolate the effect of alarm propagation."""
+    noisy_purity = "er+purity@d5_k16_tau50_cost_bound2_noise10"
+    config = next(settings for name, _, settings, _ in suite_e6_latency_cost(ov) if name == noisy_purity)
+    delayed = ov("experience_replay") | {
+        "data.regranulate_window_size": 4096,
+        "training.label_delay": 5,
+        "baselines.update_label_budget": 128,
+        "baselines.query_policy": "uniform",
+        "baselines.fast_label_budget": 0,
+        "baselines.fast_lane_subwindow_delay": 0.50,
+    }
+    return [
+        ("er@d5_tau50_score_only", "experience_replay", delayed, LATENCY_COST_DATASETS),
+        (
+            "er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10",
+            "experience_replay",
+            config | {"baselines.fast_lane_suppress_suffix_alarms": True},
+            LATENCY_COST_DATASETS,
+        ),
+    ]
+
+
 def build_jobs(args) -> list[dict]:
     ov = _base_overrides(args.selection)
     builders = {
@@ -367,6 +392,7 @@ def build_jobs(args) -> list[dict]:
         "e4_cost": suite_e4_cost,
         "e5_new_datasets": suite_e5_new_datasets,
         "e6_latency_cost": suite_e6_latency_cost,
+        "e7_latency_controls": suite_e7_latency_controls,
     }
     chosen_suites = ORIGINAL_SUITES if args.suite == "all" else (args.suite,)
     filter_datasets = set(args.datasets) if args.datasets else set(ALL_DATASETS)

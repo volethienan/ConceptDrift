@@ -341,9 +341,10 @@ class BaselineConfig:
     # chooses K_t per window without labels via budget-bounded Kneedle elbow.
     fast_lane_k_rule: str = "fixed"
     # Causal intra-window verification turnaround fraction tau in (0, 1):
-    # flows in [0, floor(tau*n)) are predicted by the base model only while the
-    # fast lane queries only that prefix and applies certified signatures to [floor(tau*n), n).
+    # Fast queries are restricted to the prefix. With the fast lane disabled,
+    # this also selects the same suffix for scoring delayed-only controls.
     fast_lane_subwindow_delay: float = 0.0
+    fast_lane_suppress_suffix_alarms: bool = False
     # Analyst query cost model: "uniform" (1 unit/flow), "complexity" (stealth/app
     # attacks cost fast_lane_high_cost units), or "boundary" (ambiguous flows near
     # model threshold cost fast_lane_high_cost units).

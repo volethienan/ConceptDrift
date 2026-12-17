@@ -1,0 +1,25 @@
+dataset,condition,volume_bin,episodes,support,detected,recall
+cidds-001,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,1-9 (rare),280,1235.0,495.0,0.4008097165991903
+cidds-001,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,10-49 (small),125,2810.0,2392.0,0.8512455516014235
+cidds-001,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,200+ (large),255,340858.0,335475.0,0.9842074998973179
+cidds-001,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,50-199 (medium),155,14645.0,13384.0,0.9138955274837829
+cidds-001,er@d5_tau50_score_only,1-9 (rare),280,1240.0,428.0,0.34516129032258064
+cidds-001,er@d5_tau50_score_only,10-49 (small),125,2815.0,2393.0,0.850088809946714
+cidds-001,er@d5_tau50_score_only,200+ (large),255,341455.0,284122.0,0.8320920765547437
+cidds-001,er@d5_tau50_score_only,50-199 (medium),155,14665.0,12908.0,0.8801909307875895
+ctu-13,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,1-9 (rare),371,1227.0,154.0,0.12550937245313773
+ctu-13,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,10-49 (small),319,6567.0,194.0,0.029541647632099894
+ctu-13,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,200+ (large),280,149178.0,50024.0,0.33533094692246845
+ctu-13,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,50-199 (medium),310,32861.0,8799.0,0.26776421898298897
+ctu-13,er@d5_tau50_score_only,1-9 (rare),375,1230.0,147.0,0.11951219512195121
+ctu-13,er@d5_tau50_score_only,10-49 (small),320,6625.0,83.99999999999999,0.012679245283018866
+ctu-13,er@d5_tau50_score_only,200+ (large),285,150785.0,40096.0,0.26591504459992704
+ctu-13,er@d5_tau50_score_only,50-199 (medium),305,32110.0,5167.0,0.16091560261600749
+nf-cse-cic-ids2018-v3,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,1-9 (rare),157,433.0,5.999999999999999,0.013856812933025401
+nf-cse-cic-ids2018-v3,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,10-49 (small),28,779.0,14.0,0.01797175866495507
+nf-cse-cic-ids2018-v3,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,200+ (large),225,213398.0,34697.0,0.1625929015267247
+nf-cse-cic-ids2018-v3,er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10,50-199 (medium),75,8144.0,1279.0,0.15704813359528488
+nf-cse-cic-ids2018-v3,er@d5_tau50_score_only,1-9 (rare),145,330.0,18.0,0.05454545454545454
+nf-cse-cic-ids2018-v3,er@d5_tau50_score_only,10-49 (small),40,930.0,0.0,0.0
+nf-cse-cic-ids2018-v3,er@d5_tau50_score_only,200+ (large),225,214155.0,1481.9999999999984,0.006920221335014351
+nf-cse-cic-ids2018-v3,er@d5_tau50_score_only,50-199 (medium),75,8250.0,6.9999999999999885,0.0008484848484848471

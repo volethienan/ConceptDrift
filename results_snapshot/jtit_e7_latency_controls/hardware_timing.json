@@ -1,0 +1,36 @@
+{
+  "environment": {
+    "python": "3.12.7",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+    "logical_cpu_count": 12,
+    "torch": "2.6.0+cu124",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "scikit_learn": "1.9.1",
+    "scipy": "1.18.1",
+    "pyyaml": "6.0.2",
+    "psutil": "7.1.0",
+    "device": "cpu",
+    "torch_threads": 1
+  },
+  "scope": "Post-warm-up windows from runs with all phase timings. Total sums prediction/decision, fast lane, and update attributed to the labeled window. Means and per-run p95 values are averaged across the same runs per condition.",
+  "per_condition_seconds": [
+    {
+      "condition": "er+purity_no_suffix_alarms@d5_k16_tau50_cost_bound2_noise10",
+      "fast_lane_seconds_per_window": 0.25012460201427933,
+      "window_total_seconds_mean": 0.4365565645140627,
+      "window_total_seconds_p95": 0.5300825947762899,
+      "runs": 45,
+      "datasets": 3
+    },
+    {
+      "condition": "er@d5_tau50_score_only",
+      "fast_lane_seconds_per_window": 0.0,
+      "window_total_seconds_mean": 0.17955686368041918,
+      "window_total_seconds_p95": 0.2243777346633658,
+      "runs": 45,
+      "datasets": 3
+    }
+  ]
+}
