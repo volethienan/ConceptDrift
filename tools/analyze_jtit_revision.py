@@ -251,7 +251,8 @@ def timing_report(runs: pd.DataFrame, environment: dict) -> dict:
 
 def summarize(runs: pd.DataFrame) -> pd.DataFrame:
     metric_cols = [
-        c for c in [*VERIFY2_METRICS, "window_total_seconds_mean", "fast_k_used_mean",
+        c for c in [*VERIFY2_METRICS, "suffix_macro_f1", "suffix_benign_fpr",
+                    "suffix_attack_recall", "window_total_seconds_mean", "fast_k_used_mean",
                     "fast_labels_mean", "fast_budget_spent_mean"] if c in runs.columns
     ]
     runs = runs.copy()

@@ -4415,6 +4415,9 @@ class StreamingExperiment:
         unqueried = np.ones(len(x), dtype=bool)
         unqueried[queried] = False
         metrics.update(_confusion_counts("uq_", y_true[unqueried], fused[unqueried]))
+        if sub_delay > 0.0:
+            # Every fast query is in the prefix, so all methods share these scored rows.
+            metrics.update(_confusion_counts("suffix_", y_true[cutoff:], fused[cutoff:]))
         metrics.update(_confusion_counts("model_uq_", y_true[unqueried], predicted[unqueried]))
         metrics.update(self._subtype_recall_metrics(window, fused, mask=unqueried, prefix="uq_"))
         self._last_predictions = fused

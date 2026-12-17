@@ -1,6 +1,6 @@
 """28-core resumable experiment runner for the JTIT Round-1 major revision.
 
-Covers all five new experimental suites requested by Reviewers 1 and 2 across
+Covers five experimental suites requested by Reviewers 1 and 2 across
 all seven chronological flow-stream datasets (three design-calibration datasets
 plus four unseen evaluation datasets, including CIC-IDS2017-Improved and CTU-13):
 
@@ -19,6 +19,9 @@ plus four unseen evaluation datasets, including CIC-IDS2017-Improved and CTU-13)
   * ``e5_new_datasets``   : Complete main, delay-curve, noise, prospective, memory,
                             budget and acceptance-rule matrix on CIC-IDS2017-Improved
                             and CTU-13.
+  * ``e6_latency_cost``   : Targeted follow-up crossing sub-window label delay
+                            with weighted cost and clean or noisy verification.
+                            Run explicitly. The legacy ``all`` plan remains E1–E5.
 
 Shards never contend on a shared plan file during ``--execute``, so 28 parallel
 workers start cleanly on both Linux and Windows:
@@ -66,7 +69,9 @@ UNSEEN_DATASETS = ("cic-ids2017", "cidds-001", "cic-ids2017-improved", "ctu-13")
 NEW_DATASETS = ("cic-ids2017-improved", "ctu-13")
 ALL_DATASETS = tuple(DATASET_SEEDS)
 MODEL_SEEDS = (91, 92, 93, 94, 95)
-SUITES = ("e1_sota", "e2_latency_window", "e3_adaptive_k", "e4_cost", "e5_new_datasets", "all")
+ORIGINAL_SUITES = ("e1_sota", "e2_latency_window", "e3_adaptive_k", "e4_cost", "e5_new_datasets")
+SUITES = (*ORIGINAL_SUITES, "e6_latency_cost", "all")
+LATENCY_COST_DATASETS = ("nf-cse-cic-ids2018-v3", "cidds-001", "ctu-13")
 
 
 def _lane(delay: int, fast: int, kind: str, **extra) -> dict:
@@ -324,6 +329,35 @@ def suite_e5_new_datasets(ov) -> list[tuple[str, str, dict, tuple[str, ...]]]:
     return items
 
 
+def suite_e6_latency_cost(ov) -> list[tuple[str, str, dict, tuple[str, ...]]]:
+    """Compare three rules given identical label timing and verification cost limits."""
+    er = ov("experience_replay") | {"baselines.update_label_budget": 128}
+    common = {
+        "data.regranulate_window_size": 4096,
+        "baselines.fast_lane_subwindow_delay": 0.50,
+        "baselines.fast_lane_cost_model": "boundary",
+        "baselines.fast_lane_high_cost": 2,
+        "baselines.fast_lane_noise_model": "independent",
+    }
+    return [
+        (
+            f"er+{name}@d5_k16_tau50_cost_bound2{suffix}",
+            "experience_replay",
+            er | _lane(5, 16, lane, **common) | {
+                "baselines.fast_lane_acceptance": acceptance,
+                "baselines.fast_lane_label_noise": noise,
+            },
+            LATENCY_COST_DATASETS,
+        )
+        for name, lane, acceptance in (
+            ("representative", "representative", "all"),
+            ("purity", "purity", "all"),
+            ("purity_majority", "purity", "majority"),
+        )
+        for suffix, noise in (("", 0.0), ("_noise10", 0.10))
+    ]
+
+
 def build_jobs(args) -> list[dict]:
     ov = _base_overrides(args.selection)
     builders = {
@@ -332,8 +366,9 @@ def build_jobs(args) -> list[dict]:
         "e3_adaptive_k": suite_e3_adaptive_k,
         "e4_cost": suite_e4_cost,
         "e5_new_datasets": suite_e5_new_datasets,
+        "e6_latency_cost": suite_e6_latency_cost,
     }
-    chosen_suites = list(builders) if args.suite == "all" else [args.suite]
+    chosen_suites = ORIGINAL_SUITES if args.suite == "all" else (args.suite,)
     filter_datasets = set(args.datasets) if args.datasets else set(ALL_DATASETS)
     model_seeds = MODEL_SEEDS[: args.models_per_stream]
 

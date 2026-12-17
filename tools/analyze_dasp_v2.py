@@ -510,6 +510,8 @@ def verify2_run_metrics(root: Path, record: dict) -> dict[str, float]:
     out = {}
     for prefix, name in (('', 'all'), ('uq_', 'uq'), ('model_uq_', 'model')):
         out |= {f'{name}_{k}': v for k, v in _pooled(windows, prefix).items()}
+    if 'suffix_attack_tp' in windows:
+        out |= {f'suffix_{k}': v for k, v in _pooled(windows, 'suffix_').items()}
     out |= burst_metrics(windows)
     out['fast_lane_seconds_per_window'] = float(windows['fast_lane_seconds'].mean()) if 'fast_lane_seconds' in windows else 0.0
     out['fast_groups_per_window'] = float(windows['fast_groups'].mean()) if 'fast_groups' in windows else 0.0

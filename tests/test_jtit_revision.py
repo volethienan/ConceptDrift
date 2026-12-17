@@ -98,6 +98,13 @@ def test_timing_report_uses_only_runs_with_complete_phase_timings(tmp_path):
         {"baselines.fast_lane_subwindow_delay": 0.50, "baselines.fast_lane": "uniform_knn"},
         {"baselines.fast_lane_cost_model": "complexity", "baselines.fast_lane_high_cost": 2},
         {"baselines.fast_lane_cost_model": "boundary", "baselines.fast_lane_high_cost": 2},
+        {
+            "baselines.fast_lane_subwindow_delay": 0.50,
+            "baselines.fast_lane_cost_model": "boundary",
+            "baselines.fast_lane_high_cost": 2,
+            "baselines.fast_lane_acceptance": "majority",
+            "baselines.fast_lane_label_noise": 0.10,
+        },
     ],
 )
 def test_revision_fast_lane_variants_never_leak_unqueried_labels(tmp_path, extra, monkeypatch):
@@ -110,14 +117,18 @@ def test_revision_fast_lane_variants_never_leak_unqueried_labels(tmp_path, extra
             setattr(getattr(cfg, section), field, value)
         return cfg
 
-    windows = StreamingExperiment(build("clean")).run().windows
+    clean_cfg = build("clean")
+    windows = StreamingExperiment(clean_cfg).run().windows
     evaluated = windows[~windows.warmup.astype(bool)]
     # Bulk delayed queries never exceed 32 - 8 = 24 even when heterogeneous cost yields < 8 fast labels
     assert set(evaluated.ground_truth_update_labels) <= {24}
     assert evaluated.fast_budget_spent.between(0, 8).all()
     if extra.get("baselines.fast_lane_subwindow_delay", 0.0) > 0:
         tau = extra["baselines.fast_lane_subwindow_delay"]
-        cutoff = int(round(tau * 4096))
+        window_size = clean_cfg.data.window_size
+        cutoff = int(round(tau * window_size))
+        suffix_counts = evaluated[[f"suffix_attack_{key}" for key in ("tp", "fn", "fp", "tn")]]
+        assert (suffix_counts.sum(axis=1) == window_size - cutoff).all()
         for chosen in fast["clean"].values():
             assert (chosen < cutoff).all(), "sub-window causal lane queried a flow after cutoff"
 
@@ -271,6 +282,7 @@ def test_jtit_revision_runner_plan_counts():
     args = parser().parse_args(["--suite", "all"])
     jobs = build_jobs(args)
     assert len(jobs) > 7000
+    assert all(j["suite"] != "e6_latency_cost" for j in jobs)
     assert {j["dataset"] for j in jobs} == {
         "nf-unsw-nb15-v3",
         "nf-cse-cic-ids2018-v3",
@@ -280,3 +292,39 @@ def test_jtit_revision_runner_plan_counts():
         "cic-ids2017-improved",
         "ctu-13",
     }
+
+
+def test_jtit_latency_cost_plan_has_270_matched_runs():
+    from tools.run_jtit_revision import build_jobs, parser
+
+    jobs = build_jobs(parser().parse_args(["--suite", "e6_latency_cost"]))
+    cells = {
+        (job["dataset"], job["stream_seed"], job["model_seed"])
+        for job in jobs
+    }
+    assert len(jobs) == 270 and len(cells) == 45
+    assert {job["dataset"] for job in jobs} == {"nf-cse-cic-ids2018-v3", "cidds-001", "ctu-13"}
+    expected = {
+        (lane, rule, noise)
+        for lane, rule in (("representative", "all"), ("purity", "all"), ("purity", "majority"))
+        for noise in (0.0, 0.10)
+    }
+    for dataset, stream_seed, model_seed in cells:
+        settings = [
+            job["overrides"] for job in jobs
+            if (job["dataset"], job["stream_seed"], job["model_seed"]) == (dataset, stream_seed, model_seed)
+        ]
+        assert len(settings) == 6
+        assert {
+            (setting["baselines.fast_lane"], setting["baselines.fast_lane_acceptance"],
+             setting["baselines.fast_lane_label_noise"])
+            for setting in settings
+        } == expected
+        for setting in settings:
+            assert setting["training.label_delay"] == 5
+            assert setting["data.regranulate_window_size"] == 4096
+            assert setting["baselines.update_label_budget"] == 128
+            assert setting["baselines.fast_label_budget"] == 16
+            assert setting["baselines.fast_lane_subwindow_delay"] == 0.50
+            assert setting["baselines.fast_lane_cost_model"] == "boundary"
+            assert setting["baselines.fast_lane_high_cost"] == 2
