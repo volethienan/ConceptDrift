@@ -72,18 +72,19 @@ class LabelOracle:
             if idx not in seen:
                 fresh.append(idx)
                 seen.add(idx)
-        if self._costs is None:
-            if len(fresh) > self.remaining:
-                raise LabelBudgetExceeded(f"{len(fresh)} new queries, {self.remaining} left")
-            self.queried.extend(fresh)
-            self.spent += len(fresh)
-        else:
-            for idx in fresh:
-                if self.remaining <= 0:
-                    raise LabelBudgetExceeded(f"budget {self.budget} exhausted ({self.spent} spent)")
-                self.queried.append(idx)
-                self.spent += int(self._costs[idx])
+        cost = len(fresh) if self._costs is None else int(self._costs[fresh].sum())
+        if cost > self.remaining:
+            raise LabelBudgetExceeded(f"query costs {cost}, {self.remaining} left")
+        self.queried.extend(fresh)
+        self.spent += cost
         return self._labels[indices].astype(np.int64)
+
+    def try_query(self, index: int) -> int | None:
+        """Return a single verdict, or None if it cannot be paid for."""
+        try:
+            return int(self.query(index)[0])
+        except LabelBudgetExceeded:
+            return None
 
     @property
     def _seen(self) -> set[int]:
@@ -265,7 +266,7 @@ def ilab_queries(x: np.ndarray, candidates: np.ndarray, attack_score: np.ndarray
         for idx in order[:uncertain_budget]:
             if oracle.remaining <= 0:
                 break
-            oracle.query(int(idx))
+            oracle.try_query(int(idx))
     rare_budget = budget - len(oracle.queried)
     if rare_budget > 0 and len(candidates) >= 2:
         z = cluster_space(x[candidates])
@@ -277,7 +278,7 @@ def ilab_queries(x: np.ndarray, candidates: np.ndarray, attack_score: np.ndarray
             centre = z[inside].mean(axis=0)
             pick = candidates[inside[np.argmax(((z[inside] - centre) ** 2).sum(axis=1))]]
             if int(pick) not in oracle._seen:
-                oracle.query(pick)
+                oracle.try_query(int(pick))
     queried = np.asarray(oracle.queried, dtype=np.int64)
     attacks = queried[oracle.query(queried) == 1] if len(queried) else queried
     return Verification(queried, attacks.astype(np.int64))
@@ -456,8 +457,14 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
             draw = int(undrawn[np.argmax(np.asarray(attack_score)[undrawn])])
         else:
             draw = int(rng.choice(undrawn))
+        label = oracle.try_query(draw)
+        if label is None:
+            # Leave this test incomplete. Redrawing from affordable members
+            # would make the certification sample depend on verification cost.
+            close(cluster, "open")
+            continue
         cluster["drawn"].append(draw)
-        cluster["labels"].append(int(oracle.query(draw)[0]))
+        cluster["labels"].append(label)
         attacks, n = sum(cluster["labels"]), len(cluster["labels"])
         if acceptance == "majority" and attacks and n == need and 2 * attacks <= n:
             close(cluster, "mixed")  # no strict attack majority after all draws
@@ -506,7 +513,9 @@ def representative_propagation(x: np.ndarray, candidates: np.ndarray, oracle: La
         if not inside.any() or oracle.remaining < 1:
             continue
         rep = candidates[inside][np.argmin(((z[inside] - model.cluster_centers_[c]) ** 2).sum(1))]
-        verdict = int(oracle.query(rep)[0])
+        verdict = oracle.try_query(int(rep))
+        if verdict is None:
+            continue
         pseudo_i.append(candidates[inside]); pseudo_y.append(np.full(inside.sum(), verdict))
         if verdict:
             alarms.append(candidates[inside])
@@ -529,8 +538,8 @@ def uniform_knn_propagation(x: np.ndarray, candidates: np.ndarray, oracle: Label
         for idx in pool:
             if oracle.remaining <= 0:
                 break
-            oracle.query(int(idx))
-            picked.append(int(idx))
+            if oracle.try_query(int(idx)) is not None:
+                picked.append(int(idx))
         queried = np.asarray(picked, dtype=np.int64)
         labels = oracle.query(queried) if len(queried) else np.empty(0, np.int64)
     if not len(candidates) or not len(labels) or not labels.any():
@@ -592,8 +601,10 @@ def hierarchical_sampling(x: np.ndarray, candidates: np.ndarray, oracle: LabelOr
         weights = np.array([len(leaves[v]) for v in pruning], dtype=float)
         node = pruning[rng.choice(len(pruning), p=weights / weights.sum())]
         point = int(rng.choice(leaves[node]))
-        label = int(oracle.query(points[point])[0])
         sampled += 1
+        label = oracle.try_query(int(points[point]))
+        if label is None:
+            break  # keep the pruning based on the original sampling distribution
         walk = point
         while True:
             counts[walk][label] += 1

@@ -5,6 +5,7 @@ import dataclasses
 from pathlib import Path
 
 import numpy as np
+import pandas as pd
 import pytest
 import torch
 
@@ -37,6 +38,57 @@ def test_heterogeneous_oracle_spends_weighted_budget_without_leaking():
         oracle.query(0)
 
 
+def test_unaffordable_queries_leave_weighted_budget_and_labels_untouched():
+    oracle = vp.LabelOracle(np.array([1, 0, 1]), budget=3, costs=np.array([2, 2, 1]))
+    with pytest.raises(vp.LabelBudgetExceeded):
+        oracle.query([0, 1])
+    assert oracle.spent == 0 and oracle.queried == []
+    assert oracle.try_query(0) == 1
+    assert oracle.try_query(1) is None
+    assert oracle.spent == 2 and oracle.queried == [0]
+    np.testing.assert_array_equal(oracle.query([0, 2, 2]), [1, 1, 1])
+    assert oracle.spent == 3 and oracle.queried == [0, 2]
+
+
+def test_purity_leaves_an_unaffordable_certificate_incomplete():
+    x = np.ones((12, 1))
+    oracle = vp.LabelOracle(np.ones(12), budget=7, costs=np.full(12, 2))
+    result = vp.purity_verified_propagation(x, np.arange(12), oracle, np.random.default_rng(1))
+    assert oracle.spent == 6
+    assert len(result.queried) == 3
+    assert result.groups == []
+    assert result.diagnostics["records"][0]["outcome"] == "open"
+
+
+def test_timing_report_uses_only_runs_with_complete_phase_timings(tmp_path):
+    from tools.analyze_jtit_revision import _extra_window_diagnostics, timing_report
+
+    pd.DataFrame({
+        "warmup": [True, False, False],
+        "prediction_decision_seconds": [50, 1, 2],
+        "fast_lane_seconds": [50, 2, 3],
+        "update_seconds": [50, 1, 3],
+        "fast_budget_spent": [0, 16, 17],
+    }).to_csv(tmp_path / "windows.csv", index=False)
+    with pytest.raises(ValueError, match="out-of-budget"):
+        _extra_window_diagnostics(tmp_path, cost_budget=16)
+    measured = _extra_window_diagnostics(tmp_path)
+    report = timing_report(pd.DataFrame([
+        {"dataset": "old", "condition": "purity", "fast_lane_seconds_per_window": 25},
+        {"dataset": "new", "condition": "purity"} | measured,
+    ]), {})
+    assert report["per_condition_seconds"] == [{
+        "condition": "purity", "fast_lane_seconds_per_window": 2.5,
+        "window_total_seconds_mean": 6.0, "window_total_seconds_p95": 7.8,
+        "runs": 1, "datasets": 1,
+    }]
+    windows = pd.read_csv(tmp_path / "windows.csv").drop(columns="fast_lane_seconds")
+    windows.to_csv(tmp_path / "windows.csv", index=False)
+    assert _extra_window_diagnostics(tmp_path)["fast_lane_seconds_per_window"] == 0
+    windows.assign(fast_lane="purity").to_csv(tmp_path / "windows.csv", index=False)
+    assert np.isnan(_extra_window_diagnostics(tmp_path)["window_total_seconds_mean"])
+
+
 @pytest.mark.parametrize(
     "extra",
     [
@@ -62,6 +114,7 @@ def test_revision_fast_lane_variants_never_leak_unqueried_labels(tmp_path, extra
     evaluated = windows[~windows.warmup.astype(bool)]
     # Bulk delayed queries never exceed 32 - 8 = 24 even when heterogeneous cost yields < 8 fast labels
     assert set(evaluated.ground_truth_update_labels) <= {24}
+    assert evaluated.fast_budget_spent.between(0, 8).all()
     if extra.get("baselines.fast_lane_subwindow_delay", 0.0) > 0:
         tau = extra["baselines.fast_lane_subwindow_delay"]
         cutoff = int(round(tau * 4096))

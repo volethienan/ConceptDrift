@@ -44,7 +44,14 @@ from tools.analyze_dasp_v2 import (  # noqa: E402
     holm,
     verify2_run_metrics,
 )
-from tools.run_jtit_revision import ALL_DATASETS, SCENARIO  # noqa: E402
+from tools.run_jtit_revision import (  # noqa: E402
+    ALL_DATASETS, DATASET_SEEDS, MODEL_SEEDS, SCENARIO, suite_e4_cost,
+)
+
+RUN_KEY = ["dataset", "stream_seed", "model_seed", "condition"]
+TIMING_COLUMNS = [
+    "fast_lane_seconds_per_window", "window_total_seconds_mean", "window_total_seconds_p95",
+]
 
 VOLUME_BINS = (
     ("1-9 (rare)", 1, 9),
@@ -76,18 +83,25 @@ MAIN_METHODS_FOR_FRIEDMAN = (
 )
 
 
-def _extra_window_diagnostics(run_dir: Path) -> dict[str, float]:
+def _extra_window_diagnostics(run_dir: Path, *, cost_budget: int | None = None) -> dict[str, float]:
     w = pd.read_csv(run_dir / "windows.csv")
     ev = w[~w["warmup"].astype(bool)]
-    total_sec = (
-        ev.get("prediction_decision_seconds", pd.Series(0.0, index=ev.index)).fillna(0.0)
-        + ev.get("fast_lane_seconds", pd.Series(0.0, index=ev.index)).fillna(0.0)
-        + ev.get("update_seconds", pd.Series(0.0, index=ev.index)).fillna(0.0)
+    if cost_budget is not None:
+        spent = ev.get("fast_budget_spent", pd.Series(np.nan, index=ev.index))
+        if ev.empty or not spent.between(0, cost_budget).all():
+            raise ValueError(f"{run_dir}: missing or out-of-budget fast-lane costs (limit {cost_budget})")
+    phases = ev.reindex(columns=["prediction_decision_seconds", "update_seconds"]).copy()
+    phases["fast_lane_seconds"] = ev.get(
+        "fast_lane_seconds", np.nan if "fast_lane" in ev else 0.0,
     )
-    out = {
-        "window_total_seconds_mean": float(total_sec.mean()) if len(total_sec) else 0.0,
-        "window_total_seconds_p95": float(np.quantile(total_sec, 0.95)) if len(total_sec) else 0.0,
-    }
+    out = dict.fromkeys(TIMING_COLUMNS, np.nan)
+    if not ev.empty and np.isfinite(phases.to_numpy()).all() and phases.ge(0).all().all():
+        total_sec = phases.sum(axis=1)
+        out.update(
+            fast_lane_seconds_per_window=float(phases["fast_lane_seconds"].mean()),
+            window_total_seconds_mean=float(total_sec.mean()),
+            window_total_seconds_p95=float(total_sec.quantile(0.95)),
+        )
     if "fast_k_used" in ev:
         vals = ev["fast_k_used"].dropna()
         out["fast_k_used_mean"] = float(vals.mean()) if len(vals) else np.nan
@@ -146,7 +160,9 @@ def _burst_volume_rows(run_dir: Path, dataset: str, condition: str, stream_seed:
     return rows
 
 
-def scan_new_runs(results_root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+def scan_new_runs(
+    results_root: Path, *, cost_budgets: dict[str, int] | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     stage_root = results_root / "jtit_r1"
     run_rows, vol_rows = [], []
     env_info: dict = {}
@@ -180,7 +196,8 @@ def scan_new_runs(results_root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]
                 "condition": cond_part,
             }
             metrics = verify2_run_metrics(results_root, {"stage": "jtit_r1", **record})
-            extra = _extra_window_diagnostics(run_dir)
+            cost_budget = None if cost_budgets is None else cost_budgets.get(cond_part)
+            extra = _extra_window_diagnostics(run_dir, cost_budget=cost_budget)
             run_rows.append(record | metrics | extra)
             vol_rows.extend(_burst_volume_rows(run_dir, ds_dir.name, cond_part, s_seed, m_seed))
     return pd.DataFrame(run_rows), pd.DataFrame(vol_rows), env_info
@@ -201,12 +218,45 @@ def load_historical_snapshots(snap_root: Path) -> pd.DataFrame:
     if not frames:
         return pd.DataFrame()
     merged = pd.concat(frames, ignore_index=True)
-    merged = merged.drop_duplicates(subset=["dataset", "stream_seed", "model_seed", "condition"], keep="first")
+    merged = merged.drop_duplicates(subset=RUN_KEY, keep="first")
     return merged
 
 
+def paired_timing_runs(runs: pd.DataFrame) -> pd.DataFrame:
+    """Only compare measurements recorded together for the same run."""
+    timing = runs.reindex(columns=TIMING_COLUMNS)
+    eligible = np.isfinite(timing).all(axis=1) & timing.ge(0).all(axis=1)
+    return runs.loc[eligible]
+
+
+def timing_report(runs: pd.DataFrame, environment: dict) -> dict:
+    paired = paired_timing_runs(runs)
+    records = []
+    if not paired.empty:
+        grouped = paired.groupby("condition")
+        means = grouped[TIMING_COLUMNS].mean()
+        means["runs"] = grouped.size()
+        means["datasets"] = grouped["dataset"].nunique()
+        records = means.reset_index().to_dict(orient="records")
+    return {
+        "environment": environment,
+        "scope": (
+            "Post-warm-up windows from runs with all phase timings. Total sums "
+            "prediction/decision, fast lane, and update attributed to the labeled window. "
+            "Means and per-run p95 values are averaged across the same runs per condition."
+        ),
+        "per_condition_seconds": records,
+    }
+
+
 def summarize(runs: pd.DataFrame) -> pd.DataFrame:
-    metric_cols = [c for c in [*VERIFY2_METRICS, "window_total_seconds_mean", "fast_k_used_mean", "fast_labels_mean", "fast_budget_spent_mean"] if c in runs.columns]
+    metric_cols = [
+        c for c in [*VERIFY2_METRICS, "window_total_seconds_mean", "fast_k_used_mean",
+                    "fast_labels_mean", "fast_budget_spent_mean"] if c in runs.columns
+    ]
+    runs = runs.copy()
+    incomplete = ~runs.index.isin(paired_timing_runs(runs).index)
+    runs.loc[incomplete, TIMING_COLUMNS] = np.nan
     g = runs.groupby(["dataset", "condition"])
     stream = runs.groupby(["dataset", "condition", "stream_seed"])[["uq_macro_f1", "uq_benign_fpr"]].mean()
     rng = stream.groupby(["dataset", "condition"]).agg(["min", "max", "std"])
@@ -355,9 +405,34 @@ def compute_statistical_tests(runs: pd.DataFrame) -> tuple[dict, pd.DataFrame]:
     return {"friedman": friedman_info, "pairwise_vs_purity": pairwise_records}, rank_df
 
 
+def load_cost_rerun(results_root: Path) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
+    """Accept only a complete replacement of the original heterogeneous-cost suite."""
+    suite = suite_e4_cost(lambda _: {})
+    budgets = {
+        condition: overrides["baselines.fast_label_budget"]
+        for condition, _, overrides, _ in suite
+    }
+    expected = {
+        (dataset, stream_seed, model_seed, condition)
+        for condition, _, _, datasets in suite
+        for dataset in datasets
+        for stream_seed in DATASET_SEEDS[dataset]
+        for model_seed in MODEL_SEEDS
+    }
+    runs, volume, environment = scan_new_runs(results_root, cost_budgets=budgets)
+    actual = set(runs[RUN_KEY].itertuples(index=False, name=None)) if not runs.empty else set()
+    if actual != expected or len(runs) != len(expected):
+        raise ValueError(
+            f"{results_root}: expected {len(expected)} E4 cost runs, "
+            f"{len(expected - actual)} missing, {len(actual - expected)} unexpected"
+        )
+    return runs, volume, environment
+
+
 def main() -> None:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     p.add_argument("--results", type=Path, default=ROOT / "results/jtit_revision")
+    p.add_argument("--cost-rerun-results", type=Path, help="replace the E4 cost suite using a fresh complete run root")
     p.add_argument("--snapshots", type=Path, default=ROOT / "results_snapshot")
     p.add_argument("--output-dir", type=Path, default=ROOT / "results_snapshot/jtit_r1")
     p.add_argument("--no-historical", action="store_true", help="analyze only newly executed runs")
@@ -367,12 +442,24 @@ def main() -> None:
     out.mkdir(parents=True, exist_ok=True)
 
     new_runs, vol_df, env_info = scan_new_runs(Path(args.results))
+    cost_env = None
+    if args.cost_rerun_results is not None:
+        if new_runs.empty:
+            p.error("--cost-rerun-results requires the original JTIT run directory in --results")
+        cost_runs, cost_volume, cost_env = load_cost_rerun(args.cost_rerun_results)
+        cost_conditions = set(cost_runs["condition"])
+        new_runs = pd.concat(
+            [new_runs[~new_runs["condition"].isin(cost_conditions)], cost_runs], ignore_index=True,
+        )
+        if not vol_df.empty:
+            vol_df = vol_df[~vol_df["condition"].isin(cost_conditions)]
+        vol_df = pd.concat([vol_df, cost_volume], ignore_index=True)
     hist_runs = pd.DataFrame() if args.no_historical else load_historical_snapshots(Path(args.snapshots))
 
     if len(new_runs) and len(hist_runs):
         combined = pd.concat([new_runs, hist_runs], ignore_index=True)
         combined = combined.drop_duplicates(
-            subset=["dataset", "stream_seed", "model_seed", "condition"], keep="first"
+            subset=RUN_KEY, keep="first"
         )
     elif len(new_runs):
         combined = new_runs
@@ -408,6 +495,7 @@ def main() -> None:
     if "fast_k_used_mean" in combined.columns:
         k_sub = combined[combined["condition"].str.contains("kadapt|purity@d5_k16")].copy()
         if len(k_sub):
+            k_sub.loc[~k_sub.index.isin(paired_timing_runs(k_sub).index), "fast_lane_seconds_per_window"] = np.nan
             k_diag = (
                 k_sub.groupby(["dataset", "condition"])[
                     [c for c in ("uq_macro_f1", "uq_benign_fpr", "fast_k_used_mean", "fast_k_used_min", "fast_k_used_max", "fast_lane_seconds_per_window") if c in k_sub.columns]
@@ -417,14 +505,11 @@ def main() -> None:
             )
             k_diag.to_csv(out / "adaptive_k_diagnostics.csv", index=False)
 
-    timing_cols = [c for c in ("fast_lane_seconds_per_window", "window_total_seconds_mean", "window_total_seconds_p95") if c in combined.columns]
-    timing_records = (
-        combined.groupby("condition")[timing_cols].mean().reset_index().to_dict(orient="records")
-        if timing_cols
-        else []
-    )
+    timing = timing_report(new_runs, env_info)
+    if cost_env is not None:
+        timing["cost_rerun_environment"] = cost_env
     (out / "hardware_timing.json").write_text(
-        json.dumps({"environment": env_info, "per_condition_seconds": timing_records}, indent=2),
+        json.dumps(timing, indent=2, allow_nan=False) + "\n",
         encoding="utf-8",
     )
     print(f"Analyzed {len(combined)} runs ({len(new_runs)} new, {len(combined) - len(new_runs)} historical) -> {out}")

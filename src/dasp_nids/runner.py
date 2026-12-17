@@ -4301,7 +4301,7 @@ class StreamingExperiment:
                 if cfg.fast_lane_memory_check:
                     if oracle.remaining <= 0:
                         break
-                    if int(oracle.query(int(rng.choice(matched)))[0]) == 0:
+                    if oracle.try_query(int(rng.choice(matched))) != 1:
                         continue
                 kept_signatures.append(signature)
                 remembered = np.union1d(remembered, matched)
@@ -4357,7 +4357,7 @@ class StreamingExperiment:
                 for idx in rng.permutation(rest):
                     if oracle.remaining <= 0:
                         break
-                    oracle.query(int(idx))
+                    oracle.try_query(int(idx))
             queried = np.asarray(oracle.queried, dtype=np.int64)
         labels = oracle.query(queried) if len(queried) else np.empty(0, dtype=np.int64)
         due = self._fast_signatures.pop(window.index, [])
