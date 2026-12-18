@@ -69,7 +69,7 @@ python tools/make_jtit_sweep_tables.py --output reproduced_tables
 ```
 
 The extended development benchmark can be launched with
-`TASK_WORKERS=8 bash tools/run_jtit_closure_server.sh` after obtaining the public
+`TASK_WORKERS=28 bash tools/run_jtit_closure_server.sh` after obtaining the public
 traffic and building the prepared streams. It defaults to 270 focused runs;
 TASK_MATRIX=all with a distinct TASK_OUTPUT enables all 495. It has input preflight,
 disjoint shards and receipt-checked resume. Code, environment and inputs must

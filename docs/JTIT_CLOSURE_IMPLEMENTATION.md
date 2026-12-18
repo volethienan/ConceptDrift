@@ -47,10 +47,10 @@ The shell launcher defaults to **270 development runs**, three datasets × three
 ```bash
 git pull
 # Activate the server's project environment first. Preserve its environment record.
-TASK_WORKERS=8 bash tools/run_jtit_closure_server.sh
+TASK_WORKERS=28 bash tools/run_jtit_closure_server.sh
 ```
 
-Optional environment variables: `TASK_PREPARED`, `TASK_OUTPUT`, `TASK_PYTHON`, `TASK_WORKERS`. The defaults use `prepared_streams_v2`, `results/jtit_closure_extended`, `python`, and 8 workers. Rerun unchanged code to resume. The launcher does not download datasets, upgrade the environment or invoke paid services.
+Optional environment variables: `TASK_PREPARED`, `TASK_OUTPUT`, `TASK_PYTHON`, `TASK_WORKERS`. The defaults use `prepared_streams_v2`, `results/jtit_closure_extended`, `python`, and 28 workers. Rerun unchanged code to resume. The launcher does not download datasets, upgrade the environment or invoke paid services.
 
 Return `results_snapshot/jtit_closure_extended/`, the plan and per-run receipts/logs. Keep raw `windows.csv` and query ledgers available for checking family and timing results. No new capture is called confirmation by this launcher; independent confirmation needs a separately specified source after development choices are fixed.
 
@@ -78,3 +78,5 @@ Real analyst turnaround/error/abstention and wall-clock queueing, genuinely unus
 - All 71 available main-table F1/FPR means matched the historical summary while half-ranges were restored. Ten manuscript pages and four initial supplement pages were visually checked; the final supplement additionally reports the exploratory pilot.
 
 The pooled family/volume counts repeat the same physical stream across model seeds; they are diagnostics, not independent attack samples.
+
+The server launcher accepts 1–28 workers and defaults to 28. Each run uses one PyTorch thread; OpenMP, MKL, OpenBLAS, NumExpr and BLIS are also limited to one thread per worker. Values above 28 are rejected before preflight.

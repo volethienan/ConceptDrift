@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Extended DEVELOPMENT matrix. Not untouched confirmation or analyst validation.
 set -euo pipefail
-TASK_WORKERS="${TASK_WORKERS:-8}"
+TASK_WORKERS="${TASK_WORKERS:-28}"
+if ! [[ "$TASK_WORKERS" =~ ^([1-9]|1[0-9]|2[0-8])$ ]]; then
+    echo "TASK_WORKERS must be an integer from 1 to 28." >&2
+    exit 2
+fi
 TASK_OUTPUT="${TASK_OUTPUT:-results/jtit_closure_extended}"
 TASK_PREPARED="${TASK_PREPARED:-prepared_streams_v2}"
 TASK_PYTHON="${TASK_PYTHON:-python}"
 TASK_MATRIX="${TASK_MATRIX:-focused}"
-export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
+export OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1 BLIS_NUM_THREADS=1
 mkdir -p "$TASK_OUTPUT/logs"
 args=(--prepared-root "$TASK_PREPARED" --output-root "$TASK_OUTPUT"
       --datasets nf-cse-cic-ids2018-v3 nf-ton-iot-v3 nf-unsw-nb15-v3
