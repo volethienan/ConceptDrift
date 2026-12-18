@@ -77,6 +77,15 @@ def run(args):
     os.environ.setdefault("OMP_NUM_THREADS", "1")
     os.environ.setdefault("MKL_NUM_THREADS", "1")
     selected = conditions(_base_overrides(args.selection))
+    status = "development_pilot_not_confirmation"
+    if getattr(args, "cross_source", False):
+        status = "supplemental_cross_source_timing_control"
+        args.datasets = ("cic-ids2017", "cidds-001")
+        args.seeds_per_dataset = 3
+        args.models_per_stream = 5
+        if args.conditions:
+            raise ValueError("cross-source matrix has four fixed timing conditions")
+        selected = [(name, settings) for name, settings in selected if name.startswith("timing_")]
     if args.conditions:
         unknown = set(args.conditions) - {n for n, _ in selected}
         if unknown:
@@ -97,7 +106,7 @@ def run(args):
     for stream in streams:
         if not Path(stream).is_file():
             raise FileNotFoundError(stream)
-    provenance = dict(status="development_pilot_not_confirmation", sources=source_identity(),
+    provenance = dict(status=status, sources=source_identity(),
                       python=sys.version, platform=platform.platform(), jobs=jobs,
                       packages={n: importlib.metadata.version(n) for n in
                                 ("torch", "numpy", "scikit-learn", "pandas", "scipy")},
@@ -113,7 +122,7 @@ def run(args):
         temporary.write_text(json.dumps(provenance, indent=2), encoding="utf-8")
         os.replace(temporary, plan)
     selected_jobs = shard_jobs(jobs, parse_shard(args.shard))
-    print(f"Development pilot: {len(jobs)} planned, {len(selected_jobs)} this worker; root={root}", flush=True)
+    print(f"{status}: {len(jobs)} planned, {len(selected_jobs)} this worker; root={root}", flush=True)
     if not args.execute:
         return
     started = time.perf_counter()
@@ -153,6 +162,8 @@ def parser():
     p.add_argument("--models-per-stream", type=int, choices=(1, 2, 3, 4, 5), default=2)
     p.add_argument("--seeds-per-dataset", type=int, choices=(1, 2, 3), default=1)
     p.add_argument("--conditions", nargs="+")
+    p.add_argument("--cross-source", action="store_true",
+                   help="Use the frozen 120-run CIC-IDS2017/CIDDS-001 timing-control matrix")
     p.add_argument("--execute", action="store_true")
     p.add_argument("--resume", action="store_true")
     p.add_argument("--shard", help="Disjoint worker K/N; preflight all jobs before launch")

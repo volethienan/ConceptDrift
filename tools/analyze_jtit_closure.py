@@ -88,10 +88,20 @@ def pooled(rows, prefix):
 
 def pilot(root, output):
     plan = json.loads((root / "pilot_plan.json").read_text())
+    def job_key(job):
+        return tuple(job[k] for k in ("dataset", "stream_seed", "model_seed", "condition"))
+
+    pending = {job_key(job): job for job in plan["jobs"]}
+    if len(pending) != len(plan["jobs"]):
+        raise ValueError("duplicate planned job")
     results, timing_ledgers = [], {}
     for receipt_path in sorted(root.glob("runs/*/*/PILOT_COMPLETE.json")):
         receipt = json.loads(receipt_path.read_text())
         job = receipt["job"]
+        if pending.pop(job_key(job), None) != job:
+            raise ValueError(f"unexpected or duplicate receipt {receipt_path}")
+        if set(receipt["files"]) != {"config.yaml", "summary.json", "windows.csv", "bulk_queries.json"}:
+            raise ValueError(f"incomplete file manifest {receipt_path}")
         directory = receipt_path.parent
         for name, digest in receipt["files"].items():
             if hashlib.sha256((directory / name).read_bytes()).hexdigest() != digest:
@@ -169,7 +179,7 @@ def pilot(root, output):
         if a in names and b in names:
             effects += [summarize_paired(results, a, b, m) for m in METRICS]
     (output / "pilot_analysis.json").write_text(json.dumps(dict(
-        status="development_pilot_not_confirmation", completed_runs=len(results),
+        status=plan["status"], completed_runs=len(results),
         matched_timing_pairs=len(timing_ledgers), results=results, contrasts=effects,
         warning="No analyst measurement, untouched capture or generalization inference. "
                 "Full-window family counts and suffix scores have different denominators."), indent=2), encoding="utf-8")
