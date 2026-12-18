@@ -46,7 +46,6 @@ The shell launcher defaults to **270 development runs**, three datasets × three
 
 ```bash
 git pull
-# Activate the server's project environment first. Preserve its environment record.
 TASK_WORKERS=28 bash tools/run_jtit_closure_server.sh
 ```
 
@@ -80,3 +79,5 @@ Real analyst turnaround/error/abstention and wall-clock queueing, genuinely unus
 The pooled family/volume counts repeat the same physical stream across model seeds; they are diagnostics, not independent attack samples.
 
 The server launcher accepts 1–28 workers and defaults to 28. Each run uses one PyTorch thread; OpenMP, MKL, OpenBLAS, NumExpr and BLIS are also limited to one thread per worker. Values above 28 are rejected before preflight.
+
+The launcher activates the existing repository `.venv` automatically (then tries `.venv-revision`, `.venv-cpu`, `venv`). It preserves an already active virtual environment or an explicit `TASK_PYTHON`. For a different existing environment, use `TASK_VENV=/path/to/venv bash tools/run_jtit_closure_server.sh`. It checks required packages before preflight and does not create environments or upgrade packages. Use `TASK_CHECK_ENV_ONLY=1 bash tools/run_jtit_closure_server.sh` to check activation without starting experiments.
