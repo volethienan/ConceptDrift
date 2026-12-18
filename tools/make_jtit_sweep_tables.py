@@ -52,7 +52,7 @@ def family_rows(snapshots):
             detected, support = totals[family, condition]
             if not support:
                 raise ValueError(f"No support for {family}, {condition}")
-            recalls.append(f"{100 * detected / support:.1f}")
+            recalls.append(f"{100 * detected / support:.1f} ({detected:.0f}/{support:.0f})")
         yield [label, *recalls]
 
 

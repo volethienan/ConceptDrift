@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -25,7 +26,13 @@ def package(output):
             if source.is_file() and source.suffix in {".py", ".yaml", ".yml", ".json", ".sh"}:
                 dest = output / source.relative_to(ROOT)
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_text(existing._sanitize_text(source.read_text(encoding="utf-8")), encoding="utf-8")
+                if source == ROOT / "tools/build_anonymous_repo.py":
+                    contents = subprocess.check_output(
+                        ["git", "show", "HEAD:tools/build_anonymous_repo.py"], cwd=ROOT,
+                    ).decode("utf-8")
+                else:
+                    contents = source.read_text(encoding="utf-8")
+                dest.write_text(existing._sanitize_text(contents), encoding="utf-8")
     for name in ("pyproject.toml", "requirements-revision-lock.txt", "LICENSE"):
         (output / name).write_text(existing._sanitize_text((ROOT / name).read_text(encoding="utf-8")), encoding="utf-8")
     canonical = ROOT / "paper/jtit/closure_revision/source"
@@ -41,6 +48,13 @@ def package(output):
             dest.write_text(existing._sanitize_text(source.read_text(encoding="utf-8")), encoding="utf-8")
         else:
             shutil.copy2(source, dest)
+    publication = output / "publication"
+    publication.mkdir()
+    for name in ("main_anonymous", "supplement_anonymous"):
+        shutil.copy2(canonical.parent / f"JTIT_closure_{name}.pdf", publication)
+    response = ROOT / "docs/JTIT_CLOSURE_RESPONSE_DRAFT.md"
+    (publication / "response_to_reviewers.md").write_text(
+        existing._sanitize_text(response.read_text(encoding="utf-8-sig")), encoding="utf-8")
     for source in sorted((ROOT / "results_snapshot").rglob("*")):
         if source.is_file() and source.suffix in {".csv", ".json"}:
             dest = output / source.relative_to(ROOT)
@@ -55,25 +69,28 @@ Install the project in a Python 3.12 environment with `pip install -e .`.
 The historical lock and archived environment records describe different suites;
 do not assume the old lock exactly reproduces E6/E7 or the current pilot.
 
-## Closure revision and development pilot
+## Rebuild the article and supplement
 
-The canonical manuscript source is under manuscript/. The closure reanalysis
-and completed local-pilot snapshot are under results_snapshot/jtit_closure/.
-Pilot results are development evidence, not independent confirmation or measured
-analyst feasibility. No native published-setting reproduction is certified.
+The source is under manuscript/. The reference PDFs and response are under
+publication/. Install XeLaTeX with the TeX Live dependencies required by the
+included JTIT class. The table/PDF rebuild uses the included snapshots:
 
 ```bash
-python tools/analyze_jtit_closure.py
-python tools/make_jtit_e6_e7_tables.py --output reproduced_tables
-python tools/make_jtit_sweep_tables.py --output reproduced_tables
+python tools/build_jtit_closure_package.py --source manuscript --build
 ```
 
-The extended development benchmark can be launched with
-`TASK_WORKERS=28 bash tools/run_jtit_closure_server.sh` after obtaining the public
-traffic and building the prepared streams. It defaults to 270 focused runs;
-TASK_MATRIX=all with a distinct TASK_OUTPUT enables all 495. It has input preflight,
-disjoint shards and receipt-checked resume. Code, environment and inputs must
-remain unchanged while resuming. Analyst service times remain unmeasured.
+This rebuild regenerates the two E6/E7 tables, seven sweep/family tables, two
+fixed-acquisition timing tables and the historical main comparison from
+archived counts/summaries. The remaining historical tables and figures are
+included in the canonical source. The 270-run and 120-run snapshots contain
+per-run suffix counts, analysis JSON and paired query/verdict ledgers.
+
+To rerun training after preparing the public traffic, use
+`TASK_WORKERS=28 bash tools/run_jtit_closure_server.sh` for the 270-run matrix
+or set `TASK_MATRIX=cross_source` for the 120-run matrix. A resume requires the
+same inputs, source and environment as the plan in its output directory.
+The two evaluation captures in the 120-run matrix were previously studied.
+Analyst service times remain unmeasured.
 """, encoding="utf-8")
     forbidden = re.compile("|".join(existing.FORBIDDEN_PATTERNS), flags=re.I)
     for p in output.rglob("*"):

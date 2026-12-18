@@ -285,15 +285,26 @@ def build():
     print("Built", *(str(p) for p in built), sep="\n")
 
 
+def regenerate_rows():
+    for script in ("make_jtit_e6_e7_tables.py", "make_jtit_sweep_tables.py",
+                   "make_jtit_timing_tables.py"):
+        subprocess.run([sys.executable, str(ROOT / "tools" / script),
+                        "--snapshots", str(ROOT / "results_snapshot"),
+                        "--output", str(CANONICAL)], check=True)
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--bootstrap-from", type=Path)
     p.add_argument("--build", action="store_true")
+    p.add_argument("--source", type=Path, default=CANONICAL)
     args = p.parse_args()
+    CANONICAL = args.source.resolve()
     if args.bootstrap_from:
         bootstrap(args.bootstrap_from)
     refresh_main_table()
     supplemental_ranges()
     supplemental_pilot()
+    regenerate_rows()
     if args.build:
         build()
