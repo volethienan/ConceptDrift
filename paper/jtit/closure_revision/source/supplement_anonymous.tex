@@ -1,0 +1,298 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[margin=19mm]{geometry}
+\usepackage{graphicx,booktabs,caption,hyperref}
+\graphicspath{{figures/}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\title{Supplementary material\\[3pt]\large Certified Same-Window Verification for Network Intrusion Detection under Label Delay}
+\author{Anonymous Author}
+\date{}
+\begin{document}
+\maketitle
+These tables report archived sensitivity and operational results for the accompanying manuscript.
+NF-UNSW, NF-CSE and NF-ToN denote the NetFlow v3 releases of UNSW-NB15, CSE-CIC-IDS2018 and ToN-IoT. CIC-17 corr.\ denotes the corrected CIC-IDS2017 release. CIDDS denotes CIDDS-001. ER denotes experience replay. Dashes indicate unavailable results.
+The archive retains the contributing run counts and the data behind the tables.
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Bulk-delay sweep. Cells give Macro-F1 (benign FPR, \%) on unqueried flows. Each cell averages its archived runs. $d$ is measured in windows. Dashes indicate unavailable comparisons.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+ER, $d=0$ & 0.997 (0.03) & 0.813 (0.16) & 0.886 (3.26) & 0.773 (0.17) & 0.891 (0.19) & 0.989 (0.32) & 0.826 (0.35) \\
+Purity, $d=0$ & 0.997 (0.03) & 0.955 (0.25) & 0.921 (4.27) & 0.936 (0.63) & 0.986 (0.41) & -- & 0.927 (0.57) \\
+ER, $d=1$ & 0.996 (0.03) & 0.624 (0.16) & 0.859 (2.77) & 0.589 (0.24) & 0.809 (0.21) & 0.988 (0.33) & 0.795 (0.35) \\
+Purity, $d=1$ & 0.997 (0.03) & 0.953 (0.34) & 0.917 (3.89) & 0.928 (0.80) & 0.979 (0.38) & 0.990 (0.31) & 0.919 (0.65) \\
+ER, $d=2$ & 0.996 (0.03) & 0.538 (0.15) & 0.825 (2.62) & 0.507 (0.26) & 0.771 (0.22) & 0.982 (0.32) & 0.771 (0.34) \\
+Purity, $d=2$ & 0.997 (0.04) & 0.952 (0.38) & 0.912 (4.17) & 0.920 (1.06) & 0.973 (0.39) & 0.989 (0.34) & 0.910 (0.70) \\
+ER, $d=5$ & 0.997 (0.03) & 0.476 (0.12) & 0.749 (2.04) & 0.493 (0.19) & 0.770 (0.11) & 0.941 (0.29) & 0.667 (0.34) \\
+Purity, $d=5$ & 0.997 (0.04) & 0.950 (0.35) & 0.911 (3.80) & 0.918 (1.13) & 0.973 (0.31) & 0.989 (0.34) & 0.881 (0.84) \\
+ER, $d=10$ & 0.997 (0.03) & 0.470 (0.10) & 0.660 (1.82) & 0.495 (0.17) & 0.590 (0.04) & 0.911 (0.28) & 0.474 (0.23) \\
+Purity, $d=10$ & 0.997 (0.04) & 0.950 (0.35) & 0.909 (3.84) & 0.918 (0.80) & 0.976 (0.39) & 0.988 (0.39) & 0.876 (0.85) \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Fast-label availability sweep at bulk delay $d=5$. Cells give Macro-F1 (benign FPR, \%) on unqueried flows across the full window. $\tau$ is the fraction of the flow sequence before fast verification can affect alerts.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+Representative, $\tau=0.25$ & 0.997 (0.03) & 0.718 (1.06) & 0.873 (5.60) & 0.742 (1.58) & 0.907 (0.35) & 0.989 (0.34) & 0.823 (1.11) \\
+Purity, $\tau=0.25$ & 0.997 (0.03) & 0.731 (0.61) & 0.868 (4.36) & 0.741 (0.84) & 0.909 (0.20) & 0.989 (0.34) & 0.810 (0.72) \\
+Representative, $\tau=0.50$ & 0.997 (0.03) & 0.750 (0.73) & 0.862 (5.72) & 0.748 (1.14) & 0.867 (0.30) & 0.988 (0.42) & 0.787 (1.25) \\
+Purity, $\tau=0.50$ & 0.997 (0.03) & 0.753 (0.53) & 0.850 (4.69) & 0.746 (0.77) & 0.867 (0.24) & 0.989 (0.32) & 0.782 (0.56) \\
+Representative, $\tau=0.75$ & 0.997 (0.04) & 0.756 (0.39) & 0.828 (4.98) & 0.697 (0.84) & 0.844 (0.34) & 0.989 (0.32) & 0.770 (0.69) \\
+Purity, $\tau=0.75$ & 0.996 (0.03) & 0.761 (0.24) & 0.822 (3.98) & 0.706 (0.54) & 0.846 (0.20) & 0.989 (0.32) & 0.764 (0.62) \\
+Uniform + kNN, $\tau=0.50$ & 0.989 (0.20) & 0.738 (2.51) & 0.858 (7.34) & 0.766 (3.34) & 0.866 (2.68) & 0.964 (2.27) & 0.813 (1.68) \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Window granularity for purity verification. Cells give Macro-F1 (benign FPR, \%). Per-window settings keep 128 total labels, 16 fast labels and a five-window bulk delay. Per-flow settings keep the label-to-flow ratios fixed. The bulk delays are 20, 10 and 2 windows for 1,024, 2,048 and 8,192 flows.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+Default, $n=4096$ & 0.997 (0.04) & 0.950 (0.35) & 0.911 (3.80) & 0.918 (1.13) & 0.973 (0.31) & 0.989 (0.34) & 0.881 (0.84) \\
+Per window, $n=1024$ & 0.998 (0.02) & 0.960 (0.23) & 0.934 (4.67) & 0.959 (0.89) & 0.987 (0.39) & 0.992 (0.38) & 0.940 (0.66) \\
+Per window, $n=2048$ & 0.997 (0.03) & 0.960 (0.26) & 0.923 (4.53) & 0.933 (0.96) & 0.982 (0.30) & 0.990 (0.34) & 0.924 (0.66) \\
+Per window, $n=8192$ & 0.997 (0.03) & 0.929 (0.52) & 0.900 (3.78) & 0.918 (0.90) & 0.967 (0.50) & 0.992 (0.33) & 0.801 (1.01) \\
+Per flow, $n=1024$ & 0.997 (0.03) & 0.849 (0.35) & 0.869 (4.28) & 0.834 (0.74) & 0.947 (0.42) & 0.988 (0.47) & 0.794 (0.49) \\
+Per flow, $n=2048$ & 0.997 (0.03) & 0.918 (0.40) & 0.902 (4.18) & 0.876 (0.93) & 0.960 (0.36) & 0.989 (0.36) & 0.854 (0.47) \\
+Per flow, $n=8192$ & 0.997 (0.03) & 0.949 (0.58) & 0.919 (3.69) & 0.934 (1.08) & 0.982 (0.39) & 0.993 (0.34) & 0.912 (0.64) \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Fast-label budget and clustering sensitivity at $d=5$ with clean labels. Cells give Macro-F1 (benign FPR, \%). $k$ is the number of fast labels and $K$ the initial cluster count. Dashes mark settings without an archived result.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+Fixed $K=8$, $k=16$ & 0.997 (0.04) & 0.950 (0.35) & 0.911 (3.80) & 0.918 (1.13) & 0.973 (0.31) & 0.989 (0.34) & 0.881 (0.84) \\
+Fixed $K=2$, $k=16$ & 0.997 (0.03) & 0.825 (0.69) & 0.888 (4.05) & 0.878 (1.58) & 0.969 (0.65) & 0.989 (0.32) & 0.784 (0.81) \\
+Fixed $K=4$, $k=16$ & 0.997 (0.04) & 0.908 (0.55) & 0.909 (4.47) & 0.915 (1.63) & 0.981 (0.44) & 0.989 (0.31) & 0.863 (0.61) \\
+Fixed $K=16$, $k=16$ & 0.997 (0.04) & 0.938 (0.23) & 0.896 (3.74) & 0.904 (1.08) & 0.957 (0.28) & 0.990 (0.33) & 0.914 (0.60) \\
+Fixed $K=32$, $k=16$ & 0.997 (0.04) & 0.909 (0.19) & 0.880 (3.45) & 0.861 (0.86) & 0.912 (0.23) & 0.991 (0.33) & 0.916 (0.57) \\
+Adaptive $K$, $k=16$ & 0.997 (0.03) & 0.921 (0.45) & 0.914 (4.42) & 0.921 (1.40) & 0.985 (0.48) & 0.989 (0.33) & 0.856 (0.70) \\
+Uniform, $k=4$ & 0.996 (0.03) & 0.610 (0.11) & 0.766 (4.17) & 0.538 (0.22) & 0.759 (0.10) & 0.988 (0.34) & 0.679 (0.43) \\
+Purity, $k=4$ & 0.996 (0.03) & 0.768 (0.65) & 0.798 (3.96) & 0.735 (0.63) & 0.943 (0.50) & 0.988 (0.36) & 0.702 (0.44) \\
+Adaptive purity, $k=4$ & 0.996 (0.03) & 0.738 (0.92) & 0.814 (4.13) & 0.761 (1.11) & 0.858 (1.04) & 0.988 (0.34) & 0.678 (0.70) \\
+Uniform, $k=8$ & 0.996 (0.03) & 0.626 (0.10) & 0.784 (2.86) & 0.513 (0.14) & 0.803 (0.13) & 0.988 (0.34) & 0.709 (0.37) \\
+Purity, $k=8$ & 0.996 (0.03) & 0.872 (0.38) & 0.885 (3.75) & 0.850 (1.44) & 0.961 (0.36) & 0.989 (0.35) & 0.833 (0.62) \\
+Adaptive purity, $k=8$ & 0.996 (0.03) & 0.864 (0.63) & 0.879 (4.13) & 0.837 (1.64) & 0.956 (0.53) & 0.988 (0.34) & 0.821 (0.65) \\
+Uniform, $k=32$ & 0.997 (0.03) & 0.695 (0.12) & 0.805 (2.76) & 0.616 (0.33) & 0.830 (0.15) & 0.989 (0.33) & 0.747 (0.36) \\
+Purity, $k=32$ & 0.997 (0.03) & 0.952 (0.25) & 0.927 (4.01) & 0.953 (1.06) & 0.987 (0.31) & 0.991 (0.34) & 0.924 (0.67) \\
+Adaptive purity, $k=32$ & 0.997 (0.03) & 0.928 (0.39) & 0.923 (4.51) & 0.922 (1.33) & 0.986 (0.61) & 0.989 (0.33) & 0.878 (0.76) \\
+Fixed $K=8$, $k=4$ & 0.996 (0.03) & 0.763 (0.16) & 0.813 (3.93) & 0.722 (0.70) & -- & -- & -- \\
+Fixed $K=8$, $k=32$ & 0.996 (0.03) & 0.949 (0.37) & 0.926 (4.21) & 0.941 (1.27) & -- & -- & -- \\
+Random partition & 0.997 (0.03) & 0.715 (0.40) & 0.836 (3.88) & -- & -- & -- & -- \\
+Ward partition & 0.997 (0.04) & 0.942 (0.28) & 0.910 (3.89) & -- & -- & -- & -- \\
+Raw feature space & 0.997 (0.04) & 0.906 (0.35) & 0.885 (4.35) & -- & -- & -- & -- \\
+Min. size $m=5$ & 0.997 (0.04) & 0.950 (0.35) & 0.912 (3.84) & -- & -- & -- & -- \\
+Min. size $m=20$ & 0.997 (0.04) & 0.947 (0.33) & 0.912 (3.69) & -- & -- & -- & -- \\
+Min. size $m=40$ & 0.997 (0.04) & 0.947 (0.37) & 0.911 (3.65) & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Group-correlated label errors at a 10\% group flip probability. Cells give Macro-F1 (benign FPR, \%) at $d=5$ with 16 fast labels.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+Representative & 0.731 (10.28) & 0.773 (10.54) & 0.868 (16.51) & 0.826 (13.18) & 0.916 (7.56) & -- & 0.759 (10.62) \\
+Hierarchical & 0.961 (0.89) & 0.821 (3.06) & 0.876 (10.21) & 0.852 (4.59) & 0.952 (1.79) & -- & 0.764 (2.76) \\
+Purity, $r=4$ & 0.908 (2.27) & 0.882 (2.16) & 0.862 (9.70) & 0.847 (4.51) & 0.925 (2.18) & -- & 0.816 (3.61) \\
+Purity, $r=2$ & 0.830 (5.06) & 0.827 (6.09) & 0.866 (13.79) & 0.850 (8.16) & -- & -- & -- \\
+Adaptive purity, $r=4$ & 0.926 (1.74) & 0.875 (1.60) & 0.865 (8.70) & 0.870 (3.34) & 0.953 (1.89) & 0.950 (3.44) & 0.798 (2.91) \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Missed-subtype sensitivity at $d=5$ with 16 fast labels. Cells give attack recall as a fraction (benign FPR, \%). In the missed condition each attack subtype is missed with probability 0.10.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+Condition & NF-UNSW & NF-CSE & NF-ToN & CIC-17 & CIC-17 corr. & CIDDS & CTU-13\\
+\midrule
+Purity, clean & 0.994 (0.04) & 0.861 (0.35) & 0.851 (3.80) & 0.801 (1.13) & 0.931 (0.31) & 0.979 (0.34) & 0.695 (0.84) \\
+Representative, clean & 0.994 (0.03) & 0.890 (1.14) & 0.933 (6.36) & 0.926 (1.84) & 0.992 (0.69) & 0.985 (0.37) & 0.799 (1.09) \\
+Hierarchical, clean & 0.993 (0.03) & 0.637 (1.04) & 0.861 (7.14) & 0.746 (4.41) & 0.934 (0.93) & 0.979 (0.34) & 0.526 (0.96) \\
+Uniform + kNN, clean & 0.996 (0.56) & 0.874 (3.32) & 0.922 (8.85) & 0.928 (3.65) & 0.975 (2.64) & 0.985 (2.92) & 0.829 (3.51) \\
+Purity, missed & 0.994 (0.04) & 0.806 (0.31) & 0.808 (3.69) & 0.638 (0.93) & -- & -- & -- \\
+Representative, missed & 0.994 (0.03) & 0.832 (1.14) & 0.902 (6.09) & 0.740 (1.57) & -- & -- & -- \\
+Hierarchical, missed & 0.993 (0.03) & 0.607 (1.00) & 0.834 (7.03) & 0.622 (5.07) & -- & -- & -- \\
+Uniform + kNN, missed & 0.996 (0.43) & 0.823 (3.05) & 0.883 (8.64) & 0.743 (3.15) & -- & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{CIC-IDS2017 recall (\%) by attack family. The table pools detected and supported flows across the available runs of each condition at $d=5$. Each method is scored on its unqueried flows.}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Attack family & ER & Representative & Purity\\
+\midrule
+DoS Hulk & 0.0 & 91.7 & 79.6 \\
+PortScan & 2.3 & 99.7 & 92.6 \\
+DDoS & 21.7 & 97.1 & 83.8 \\
+FTP-Patator & 0.0 & 40.1 & 0.0 \\
+SSH-Patator & 0.0 & 36.8 & 0.0 \\
+DoS Slowloris & 0.0 & 44.0 & 14.4 \\
+DoS Slowhttptest & 0.0 & 81.5 & 0.9 \\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Fast-label budget, design ablations and controls at $d=5$: Macro-F1 (FPR, \%) on unqueried flows. Unless stated, purity-certified uses $r=4$ and $K=k/2$ initial clusters. --: not run.}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Setting & NF-UNSW & NF-CSE & NF-ToN & CIC-IDS2017 & CIDDS-001\\
+\midrule
+$k=4$, uniform & 0.996 (0.0) & 0.610 (0.1) & 0.766 (4.2) & 0.538 (0.2) & 0.988 (0.3)\\
+$k=4$, purity-certified & 0.996 (0.0) & 0.768 (0.6) & 0.798 (4.0) & 0.735 (0.6) & 0.988 (0.4)\\
+$k=16$, uniform & 0.997 (0.0) & 0.660 (0.1) & 0.808 (2.6) & 0.577 (0.3) & 0.989 (0.3)\\
+$k=16$, purity-certified & 0.997 (0.0) & 0.950 (0.4) & 0.911 (3.8) & 0.918 (1.1) & 0.989 (0.3)\\
+$k=32$, uniform & 0.997 (0.0) & 0.695 (0.1) & 0.805 (2.8) & 0.616 (0.3) & 0.989 (0.3)\\
+$k=32$, purity-certified & 0.997 (0.0) & 0.952 (0.3) & 0.927 (4.0) & 0.953 (1.1) & 0.991 (0.3)\\
+\midrule
+No splitting of mixed clusters & 0.997 (0.0) & 0.933 (0.3) & 0.905 (3.5) & 0.899 (0.9) & 0.989 (0.3)\\
+Clustering all flows, not only model-benign & 0.991 (0.2) & 0.942 (0.6) & 0.895 (4.0) & 0.911 (1.1) & 0.975 (1.4)\\
+Training on alarms as pseudo-labels & 0.997 (0.0) & 0.950 (0.5) & 0.911 (4.4) & 0.919 (0.9) & 0.989 (0.4)\\
+ARF learner, purity-certified & 0.998 (0.0) & 0.929 (1.1) & 0.883 (11.3) & 0.919 (1.6) & 0.954 (1.8)\\
+\midrule
+At most one certified cluster per window & 0.997 (0.0) & 0.897 (0.2) & 0.876 (3.3) & 0.813 (0.9) & --\\
+\quad the same with $r=1$ & 0.996 (0.1) & 0.883 (1.3) & 0.858 (6.5) & 0.799 (1.9) & --\\
+\bottomrule
+\end{tabular}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\captionof{table}{Operational load at $d=5$, $k=16$, extrapolated to full capture volume: each window's FPR on unqueried benign flows applied to all benign flows of its segment (CIC-IDS2017: 40 hours over 36 windows).}
+\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{.86\textwidth}{!}{%
+\begin{tabular}{lccccc}
+\toprule
+& NF-UNSW & NF-CSE & NF-ToN & CIC-IDS2017 & CIDDS-001\\
+\midrule
+Hours of capture per window & 0.67 & 2.63 & 1.13 & 1.11 & 4.60\\
+Minutes per verification & 2.5 & 9.9 & 4.2 & 4.2 & 17.2\\
+Capture flows per window & 66k & 559k & 764k & 79k & 521k\\
+\midrule
+\multicolumn{6}{l}{\textit{False alarms per 8-hour shift at full capture volume}}\\
+ER, $d=5$ & 235 & 1,771 & 62,969 & 818 & 2,174\\
+Uniform + kNN & 4,162 & 50,050 & 272,633 & 16,089 & 21,592\\
+Hierarchical sampling & 260 & 15,556 & 221,127 & 19,368 & 2,508\\
+Representative & 256 & 17,136 & 197,331 & 8,110 & 2,719\\
+Purity-certified & 264 & 5,315 & 117,268 & 4,936 & 2,508\\
+\midrule
+\multicolumn{6}{l}{\textit{Cluster-level alerts per 8-hour shift}}\\
+Representative & 0.0 & 2.7 & 28.5 & 15.8 & 0.4\\
+Purity-certified & 0.0 & 1.3 & 7.1 & 5.7 & 0.0\\
+\bottomrule
+\end{tabular}}
+\end{minipage}\par
+
+\par\medskip\noindent\begin{minipage}{\linewidth}
+\centering
+\includegraphics[width=\linewidth]{noise_fpr.pdf}
+\captionof{figure}{Macro-F1 against benign FPR of the propagating lanes at $d=5$, $k=16$ (unqueried flows, 15 runs). Filled: clean labels; arrows: 10\% independent (squares) and look-alike group errors (triangles). +: ER with immediate labels; ER at $d=5$ lies below the range (the main comparison table); NF-UNSW (saturated) not shown.}
+\end{minipage}\par
+
+% BEGIN CLOSURE DESCRIPTIVE EVIDENCE
+
+\clearpage
+\section*{Descriptive reanalysis of matched comparisons}
+The entries below are changes in benign FPR in percentage points. Model-seed
+differences are averaged within each stream, then streams receive equal weight.
+The range across nine streams and the range of the three leave-one-source-out
+means describe sensitivity on these benchmark captures. They are not confidence
+intervals for new deployments. No equivalence or significance is inferred.
+E7 changes acquisition and availability together; it is a policy contrast.
+\begin{center}\small
+\begin{tabular}{lrrr}\hline
+Contrast & Mean & Stream range & Leave-source-out range\\\hline
+Clean, purity vs representative & -0.67 & [-2.03, +0.62] & [-0.90, -0.33] \\
+Clean, purity vs majority & -0.44 & [-0.97, +0.02] & [-0.65, -0.30] \\
+10\% errors, purity vs representative & -12.00 & [-16.26, -8.40] & [-12.97, -11.33] \\
+10\% errors, purity vs majority & -0.96 & [-2.52, -0.16] & [-1.32, -0.65] \\
+E7 early policy vs delayed ER & +0.02 & [-0.06, +0.18] & [+0.01, +0.03] \\
+\hline\end{tabular}
+\end{center}
+Every available main-table cell now displays its stream half-range, regenerated
+from the archived summary. A displayed 0.000 is a rounded value, not an assertion
+that independent deployment uncertainty is zero. Dashes denote unavailable cells.
+The bundled JSON preserves per-source effects, contributing model-pair counts,
+and SHA-256 receipts for the underlying snapshots.
+
+% END CLOSURE DESCRIPTIVE EVIDENCE
+% BEGIN DEVELOPMENT PILOT
+\clearpage
+\section*{Development-only closure pilot}
+This exploratory pilot retains 36 windows of one existing stream from each of
+NF-CSE and NF-ToN, with two model seeds, for 44 runs. These are two benchmark
+streams, not eight independent replications. Eight matched acquisition pairs
+(two selectors, two datasets, two model seeds) have identical fast-query IDs,
+noisy verdicts and delayed queries. The fixed schedules use only prefix features,
+uniform costs, and independent 10\% errors. No alarms are propagated. Labels
+train after prediction at window t or t+5, so the next prediction they can
+influence is at t+1 or t+6. These schedules have no label-dependent stopping
+and are mechanism controls rather than the adaptive purity algorithm.
+
+The table gives mean paired differences in cumulative suffix Macro-F1,
+in percentage points, averaged over the two model seeds within each source.
+There is no independent-capture significance or equivalence claim.
+\begin{center}\small\begin{tabular}{lrr}\hline
+Contrast & NF-CSE & NF-ToN\\\hline
+Earlier labels, uniform schedule & +18.13 & +5.44 \\
+Earlier labels, stratified schedule & +6.41 & +1.88 \\
+Size-stratified vs largest-first & -5.77 & -3.07 \\
+Discovery reserve vs none & -3.25 & -1.80 \\
+Both coverage changes vs baseline & +0.70 & -2.21 \\
+Adaptive K vs fixed K=8 & +2.80 & -0.20 \\
+Cost-aware K vs fixed K=8 & +2.38 & -2.83 \\
+\hline\end{tabular}\end{center}
+The coverage pilot crosses largest-first/size-stratified scheduling with a
+zero/four-cost-unit discovery reserve, retaining the 16-unit cap, r=4,
+minimum group size 10, halfway availability and boundary-weighted costs.
+It does not establish a consistent small-attack gain. Exploratory queried flows
+are excluded from unqueried recall; discovery is not counted as autonomous
+detection. The main method is therefore retained. Family and volume diagnostics
+use full-window unqueried counts, not the common suffix denominator above.
+Adaptive-K findings are also mixed. Analyst time remains unmeasured, and no
+capture in this pilot supplies untouched confirmation.
+% END DEVELOPMENT PILOT
+
+\end{document}

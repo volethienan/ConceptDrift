@@ -1,0 +1,33 @@
+{
+  "scope": "authorized reviewer-closure edits; no pipeline certification",
+  "original_sha256": "3f16e7f133abf42eaf1dfd232ca9be37b0f17e523c9a289359373d5253f8272b",
+  "revised_sha256": "fac44cfc337483d8dcfaa0cbf7f929ffc6d7004078394f8121d866f676274940",
+  "changes": [
+    {
+      "before": "labels random percentage points in the nodes",
+      "after": "labels random points in the nodes"
+    },
+    {
+      "before": "equivalent on NF-ToN ($-0.003$, posterior 1.0)",
+      "after": "lower by 0.003 on NF-ToN (a descriptive difference)"
+    },
+    {
+      "before": "Matched controls separate the benefit of earlier supervision from the effect of spreading alerts to later flows.",
+      "after": "Controls distinguish the early-verification policy from the added effect of spreading alerts to later flows."
+    },
+    {
+      "before": "Both score the same suffix as E6. E7 has 90 runs on a Windows CPU environment.",
+      "after": "Both score the same suffix as E6. This contrast changes both acquisition policy and label timing, so it estimates the combined early-verification policy rather than a timing-only effect. E7 has 90 runs on a Windows CPU environment."
+    },
+    {
+      "before": "The nine streams represent three sources, so the comparisons are descriptive.",
+      "after": "The nine streams represent three sources, so the comparisons are descriptive. Model seeds quantify algorithmic variability within a stream and are not independent deployments. The supplementary reanalysis reports stream-effect ranges and leave-one-source-out sensitivity; these are not population confidence intervals or tests of equivalence."
+    },
+    {
+      "before": "Earlier verdicts improve later predictions even when alert propagation is disabled.",
+      "after": "The early-verification policy improves later predictions even when alert propagation is disabled; the E7 contrast also changes acquisition policy and does not isolate label timing alone."
+    }
+  ],
+  "abstract": "One scoped comparison-description sentence changed; abstract not regenerated.",
+  "citations": "No citation or reference entry changed."
+}

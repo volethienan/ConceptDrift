@@ -1,0 +1,575 @@
+{
+  "source": "results_snapshot/revision_20261113/revision_summary.csv",
+  "sha256": "16388a51038c1ffc1f5c0975fe05ff335f7934039732080316cd767b34fafa57",
+  "scope": "Every regenerated F1/FPR checked against the prior displayed mean; all available half-ranges shown.",
+  "cells": [
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er@d0",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.0005273460807277419,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er@d0",
+      "f1": "0.813",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.007624812441324347,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er@d0",
+      "f1": "0.886",
+      "fpr_percent": "3.3",
+      "stream_half_range": 0.006294811534682365,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er@d0",
+      "f1": "0.773",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.02506753096169606,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er@d0",
+      "f1": "0.989",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.0017201161612558913,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+representative@d0_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00038379068501798175,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+representative@d0_k16",
+      "f1": "0.951",
+      "fpr_percent": "1.0",
+      "stream_half_range": 0.005214480069749616,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+representative@d0_k16",
+      "f1": "0.937",
+      "fpr_percent": "6.5",
+      "stream_half_range": 0.0030762853713248717,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+representative@d0_k16",
+      "f1": "0.962",
+      "fpr_percent": "1.4",
+      "stream_half_range": 0.0014018502009846556,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+purity@d0_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00047020992007240636,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+purity@d0_k16",
+      "f1": "0.955",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.003778550842416739,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+purity@d0_k16",
+      "f1": "0.921",
+      "fpr_percent": "4.3",
+      "stream_half_range": 0.004258723660753305,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+purity@d0_k16",
+      "f1": "0.936",
+      "fpr_percent": "0.6",
+      "stream_half_range": 0.008812881978221832,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er@d5",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.000357409864714775,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er@d5",
+      "f1": "0.476",
+      "fpr_percent": "0.1",
+      "stream_half_range": 0.006371089440489336,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er@d5",
+      "f1": "0.749",
+      "fpr_percent": "2.0",
+      "stream_half_range": 0.008510512007363136,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er@d5",
+      "f1": "0.493",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.010271638350177414,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er@d5",
+      "f1": "0.941",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.013659530461512914,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er_iwms@d5",
+      "f1": "0.996",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.0009454458166329727,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er_iwms@d5",
+      "f1": "0.470",
+      "fpr_percent": "0.1",
+      "stream_half_range": 0.0005211152753418768,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er_iwms@d5",
+      "f1": "0.739",
+      "fpr_percent": "4.2",
+      "stream_half_range": 0.012944949271678607,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er_iwms@d5",
+      "f1": "0.464",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.012196307036175247,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er_iwms@d5",
+      "f1": "0.911",
+      "fpr_percent": "0.6",
+      "stream_half_range": 0.04339829986113536,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er_uncertainty@d5",
+      "f1": "0.998",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00015994588423928757,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er_uncertainty@d5",
+      "f1": "0.470",
+      "fpr_percent": "0.1",
+      "stream_half_range": 0.00019618119630232522,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er_uncertainty@d5",
+      "f1": "0.548",
+      "fpr_percent": "0.6",
+      "stream_half_range": 0.0703895372627108,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er_uncertainty@d5",
+      "f1": "0.437",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.0006629814779673115,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er_uncertainty@d5",
+      "f1": "0.942",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.013524405055984623,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "arf@d5",
+      "f1": "0.998",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00020636602047818808,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "arf@d5",
+      "f1": "0.594",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.053106492925020454,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "arf@d5",
+      "f1": "0.752",
+      "fpr_percent": "11.6",
+      "stream_half_range": 0.012371562177220241,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "arf@d5",
+      "f1": "0.451",
+      "fpr_percent": "5.5",
+      "stream_half_range": 0.017633302174329124,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "arf@d5",
+      "f1": "0.864",
+      "fpr_percent": "0.4",
+      "stream_half_range": 0.004092624777100595,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+anomaly@d5_k16",
+      "f1": "0.963",
+      "fpr_percent": "0.8",
+      "stream_half_range": 0.010037720849971565,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+anomaly@d5_k16",
+      "f1": "0.677",
+      "fpr_percent": "1.1",
+      "stream_half_range": 0.0471406753173883,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+anomaly@d5_k16",
+      "f1": "0.832",
+      "fpr_percent": "7.1",
+      "stream_half_range": 0.015960346093697564,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+anomaly@d5_k16",
+      "f1": "0.640",
+      "fpr_percent": "1.7",
+      "stream_half_range": 0.063142221062439,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+anomaly@d5_k16",
+      "f1": "0.975",
+      "fpr_percent": "1.4",
+      "stream_half_range": 0.0022168251908920023,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+uniform@d5_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.0002604065030352709,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+uniform@d5_k16",
+      "f1": "0.660",
+      "fpr_percent": "0.1",
+      "stream_half_range": 0.04768053098971853,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+uniform@d5_k16",
+      "f1": "0.808",
+      "fpr_percent": "2.6",
+      "stream_half_range": 0.01681669746082054,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+uniform@d5_k16",
+      "f1": "0.577",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.036448540374490745,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+uniform@d5_k16",
+      "f1": "0.989",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.0016815751169967363,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+self_train@d5_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.000498462165079927,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+self_train@d5_k16",
+      "f1": "0.645",
+      "fpr_percent": "0.1",
+      "stream_half_range": 0.09098482075435482,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+self_train@d5_k16",
+      "f1": "0.806",
+      "fpr_percent": "2.6",
+      "stream_half_range": 0.02284474997510766,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+self_train@d5_k16",
+      "f1": "0.552",
+      "fpr_percent": "0.4",
+      "stream_half_range": 0.05441543534731175,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+ilab@d5_k16",
+      "f1": "0.999",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00021122896530162416,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+ilab@d5_k16",
+      "f1": "0.611",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.038384119837425956,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+ilab@d5_k16",
+      "f1": "0.820",
+      "fpr_percent": "2.7",
+      "stream_half_range": 0.029349160434797517,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+ilab@d5_k16",
+      "f1": "0.538",
+      "fpr_percent": "0.2",
+      "stream_half_range": 0.04631230738491665,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+uniform_knn@d5_k16",
+      "f1": "0.974",
+      "fpr_percent": "0.6",
+      "stream_half_range": 0.015010220286804987,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+uniform_knn@d5_k16",
+      "f1": "0.897",
+      "fpr_percent": "3.3",
+      "stream_half_range": 0.013323012750489471,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+uniform_knn@d5_k16",
+      "f1": "0.915",
+      "fpr_percent": "8.8",
+      "stream_half_range": 0.00572154916625478,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+uniform_knn@d5_k16",
+      "f1": "0.937",
+      "fpr_percent": "3.7",
+      "stream_half_range": 0.004850598380948756,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+uniform_knn@d5_k16",
+      "f1": "0.958",
+      "fpr_percent": "2.9",
+      "stream_half_range": 0.006270945523846383,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+hierarchical@d5_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00016668444599177157,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+hierarchical@d5_k16",
+      "f1": "0.856",
+      "fpr_percent": "1.0",
+      "stream_half_range": 0.01452215732706208,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+hierarchical@d5_k16",
+      "f1": "0.897",
+      "fpr_percent": "7.1",
+      "stream_half_range": 0.002514551040530666,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+hierarchical@d5_k16",
+      "f1": "0.864",
+      "fpr_percent": "4.4",
+      "stream_half_range": 0.008011100434271168,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+hierarchical@d5_k16",
+      "f1": "0.989",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.001637182222643141,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+representative@d5_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.0002713753765657967,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+representative@d5_k16",
+      "f1": "0.943",
+      "fpr_percent": "1.1",
+      "stream_half_range": 0.008528090018666834,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+representative@d5_k16",
+      "f1": "0.934",
+      "fpr_percent": "6.4",
+      "stream_half_range": 0.004563181926236226,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+representative@d5_k16",
+      "f1": "0.955",
+      "fpr_percent": "1.8",
+      "stream_half_range": 0.002672327798432572,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+representative@d5_k16",
+      "f1": "0.990",
+      "fpr_percent": "0.4",
+      "stream_half_range": 0.0009894114379849217,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-unsw-nb15-v3",
+      "condition": "er+purity@d5_k16",
+      "f1": "0.997",
+      "fpr_percent": "0.0",
+      "stream_half_range": 0.00037410631499917857,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "condition": "er+purity@d5_k16",
+      "f1": "0.950",
+      "fpr_percent": "0.4",
+      "stream_half_range": 0.005112321657407215,
+      "runs": 15
+    },
+    {
+      "dataset": "nf-ton-iot-v3",
+      "condition": "er+purity@d5_k16",
+      "f1": "0.911",
+      "fpr_percent": "3.8",
+      "stream_half_range": 0.0026766404984120418,
+      "runs": 15
+    },
+    {
+      "dataset": "cic-ids2017",
+      "condition": "er+purity@d5_k16",
+      "f1": "0.918",
+      "fpr_percent": "1.1",
+      "stream_half_range": 0.017234716721508836,
+      "runs": 15
+    },
+    {
+      "dataset": "cidds-001",
+      "condition": "er+purity@d5_k16",
+      "f1": "0.989",
+      "fpr_percent": "0.3",
+      "stream_half_range": 0.002189186233164775,
+      "runs": 15
+    }
+  ]
+}

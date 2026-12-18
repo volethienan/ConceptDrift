@@ -4256,6 +4256,14 @@ class StreamingExperiment:
         """
         cfg = self.config.baselines
         budget = int(cfg.fast_label_budget)
+        training_delay = int(cfg.fast_lane_training_delay)
+        if training_delay < 0 or (training_delay and cfg.fast_lane != "fixed_schedule"):
+            raise ValueError("fast_lane_training_delay >= 0 is supported only by fixed_schedule")
+        if cfg.fast_lane == "fixed_schedule" and (
+            cfg.fast_lane_cost_model != "uniform" or cfg.fast_lane_memory or cfg.fast_lane_horizon
+            or cfg.fast_lane_pseudo_labels or cfg.fast_lane_noise_model != "independent"
+        ):
+            raise ValueError("fixed_schedule needs uniform cost, independent errors, no memory/pseudo labels/horizon")
         if cfg.query_policy != "uniform" or not 0 < budget < cfg.update_label_budget:
             raise ValueError("the fast lane needs uniform bulk queries and 0 < fast_label_budget < update_label_budget")
         horizon = int(cfg.fast_lane_horizon)
@@ -4325,6 +4333,12 @@ class StreamingExperiment:
         kind = cfg.fast_lane
         if kind == "uniform":
             result = verified_propagation.Verification(empty, empty)
+        elif kind == "fixed_schedule":
+            selected = verified_propagation.fixed_query_schedule(
+                x[:cutoff], budget, seed + int(window.index) * 104729 + 7919,
+                str(cfg.fast_lane_fixed_selector), int(cfg.fast_lane_clusters))
+            oracle.query(selected)
+            result = verified_propagation.Verification(selected, empty)
         elif kind == "representative":
             result = verified_propagation.representative_propagation(
                 x, candidates, oracle, rng, clusters=cfg.fast_lane_clusters)
@@ -4337,7 +4351,10 @@ class StreamingExperiment:
                 space=str(cfg.fast_lane_space), max_certified=int(cfg.fast_lane_max_certified),
                 screen=str(cfg.fast_lane_screen), split_rule=str(cfg.fast_lane_split_rule),
                 attack_score=self._last_attack_score, acceptance=str(cfg.fast_lane_acceptance),
-                k_rule=str(cfg.fast_lane_k_rule))
+                k_rule=str(cfg.fast_lane_k_rule), scheduler=str(cfg.fast_lane_scheduler),
+                exploration_cost=int(cfg.fast_lane_exploration_cost),
+                max_query_cost=(int(cfg.fast_lane_high_cost)
+                                if cfg.fast_lane_cost_aware_k and cfg.fast_lane_cost_model != "uniform" else 1))
         elif kind == "ilab":
             result = verified_propagation.ilab_queries(
                 x[:cutoff], candidates, self._last_attack_score[:cutoff], oracle, rng, budget=budget,
@@ -4419,13 +4436,13 @@ class StreamingExperiment:
                     verified_propagation.group_signatures(z, result.groups, float(cfg.fast_lane_radius_quantile)))
         fused = predicted.copy()
         fused[alarms] = 1
-        if horizon == 0:
+        if horizon == 0 and training_delay == 0:
             fused[queried] = labels  # verified flows are known
         self._fast_queries[window.index] = queried
         metrics = dict(metrics)
         score = self._last_attack_score.copy()
         score[alarms] = 1.0
-        if horizon == 0:
+        if horizon == 0 and training_delay == 0:
             score[queried] = labels
         metrics.update(classification_metrics(y_true, fused, n_classes, y_score=score))
         metrics.update(self._subtype_recall_metrics(window, fused))
@@ -4453,7 +4470,7 @@ class StreamingExperiment:
             pseudo = np.concatenate([p for p, _ in picks]).astype(np.int64)
             pseudo_y = np.concatenate([y for _, y in picks])
         self._fast_train_queue.append((
-            int(window.index) + max(horizon - 1, 0),
+            int(window.index) + max(horizon - 1, 0) + training_delay,
             torch.cat([window.x[torch.from_numpy(queried)], window.x[torch.from_numpy(pseudo)]]),
             torch.cat([torch.from_numpy(labels), torch.from_numpy(pseudo_y)]),
             window.x[torch.from_numpy(queried)], torch.from_numpy(labels)))
@@ -4480,6 +4497,24 @@ class StreamingExperiment:
         if kind == "purity":
             self._fast_lane_row.update(_certificate_audit(
                 result.diagnostics.get("records", []), y_true, float(cfg.fast_lane_epsilon)))
+            if cfg.fast_lane_scheduler != "largest" or cfg.fast_lane_exploration_cost or cfg.fast_lane_cost_aware_k:
+                records = result.diagnostics.get("records", [])
+                self._fast_lane_row.update({
+                    "fast_scheduler": str(cfg.fast_lane_scheduler),
+                    "fast_exploration_spent": int(result.diagnostics.get("exploration_spent", 0)),
+                    "fast_exploration_queries": int(result.diagnostics.get("exploration_queries", 0)),
+                    "fast_tests_incomplete": sum(r["outcome"] == "open" for r in records),
+                    "fast_clusters_skipped_small": sum(r["outcome"] == "small" for r in records),
+                })
+        if kind == "fixed_schedule":
+            self._fast_lane_row.update({
+                "fast_fixed_selector": str(cfg.fast_lane_fixed_selector),
+                "fast_query_ids": json.dumps(queried.tolist()),
+                "fast_noisy_verdicts": json.dumps(labels.tolist()),
+                "fast_training_available_after_window": int(window.index) + training_delay,
+                "fast_training_delivered_batches": len(ready),
+                "fast_training_pending_batches": len(self._fast_train_queue),
+            })
         return metrics
 
     def _fast_lane_adapter(self, adapter, window, metrics, n_classes) -> dict[str, float | int]:

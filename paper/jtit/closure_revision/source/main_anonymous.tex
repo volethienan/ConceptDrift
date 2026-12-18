@@ -1,0 +1,495 @@
+% !TEX TS-program = xelatex
+% JTIT resubmission with E6 and E7 results.
+\documentclass{jot}
+\usepackage{algpseudocode}
+\usepackage{algorithm}
+\usepackage{algorithmicx}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{bm}
+\graphicspath{{figures/}}
+\newtheorem{proposition}{Proposition}
+
+\doi{\url{https://doi.org/10.26636/jtit.202x.x.xxxxx}}
+
+\Instytucja{ANON}
+{Affiliation withheld for double-blind review}
+{}
+
+\Author{}{Anonymous Author}
+ {}
+ {}
+ {ANON}
+ {}
+ {}
+ {}%
+{}
+{}
+
+\Keywords{active learning, alert triage, intrusion detection, label delay, network flows}
+
+\title{Certified Same-Window Verification for Network Intrusion Detection under Label Delay}
+
+\Year{202x}
+\Num{x}
+\Volnum{xxx}
+\FirstPage{1}
+
+\newcommand{\closuremetric}[3]{\makebox[2.5em][r]{#1}\makebox[2.8em][l]{$_{\pm#2}$}\makebox[3em][r]{(#3)}}
+\begin{document}
+
+\maketitle
+
+
+\begin{Abstract}
+Supervised network intrusion detectors rely on analyst labels that may arrive after a short attack burst has passed. We study whether a small early-verification budget improves incident triage in chronological flow streams. The procedure groups flows predicted benign and raises a group only when several sampled labels agree that it is malicious. In simulations with fast verdicts available halfway through a window, variable verification costs and 10\% independent label errors, unanimous verification reduces benign false positives by 12.00 percentage points relative to one verdict per cluster, while attack recall falls by 6.08 percentage points. Controls distinguish the early-verification policy from the added effect of spreading alerts to later flows. The gains vary by dataset and group size. The verification cost and analyst turnaround are simulated.
+\end{Abstract}
+
+
+% =====================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Machine-learning network intrusion detection systems (NIDS) are kept useful by new labels, and in operation those labels come from analysts who investigate alerts and annotate traffic, which takes time. Olimpio et al.~\cite{olimpio2023model} showed that delayed labels degrade intrusion detectors updated online, and Botacin and Gomes~\cite{botacin2025label} showed the same for malware analysis queues. The machine-learning literature treats the delay, or verification latency, as a property of the stream that methods must tolerate~\cite{zliobaite2010change,gomes2022survey,pham2022stream,castellani2022stream,csaba2024label}.
+
+Delayed supervision can miss short attack bursts in chronological flow streams. Early verification allocates part of the available budget to flows predicted benign. A single verdict can help recover a missed group, but propagating the verdict can also raise benign flows as false alarms.
+
+This study addresses three questions. \textbf{RQ1:} How much does early verification improve detection when bulk labels arrive late? \textbf{RQ2:} How do different verification rules trade recall for false alarms at equal query cost and timing? \textbf{RQ3:} When do these effects change with turnaround, label errors or attack volume? Same-window verification uses labels from part of a window to make additional decisions within that window. Certification refers to a probability bound for an individual tested cluster under the sampling assumptions in Section~\ref{sec:method}.
+
+% =====================================================================
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Label delay in streams and in security}
+Delayed and partial labels are a recognised property of data streams~\cite{zliobaite2010change,gomes2022survey}. Stream active learning simulates pending labels~\cite{pham2022stream} or propagates predicted ones~\cite{castellani2022stream}, and IWMS~\cite{csaba2024label} replays the stored samples most similar to the newest data; all take the delay as given. In security, delayed labelling and active learning were measured for intrusion detectors~\cite{olimpio2023model}, pseudo-labels recover part of the loss in malware pipelines~\cite{botacin2025label}, and INSOMNIA~\cite{andresini2021insomnia} labels uncertain flows and estimates the rest from the nearest class centroid. Unlabelled data in threat detection are surveyed in~\cite{apruzzese2022sok}, and~\cite{gupta2026generative} combines active learning with generative augmentation. Few-shot~\cite{xu2020fewshot} and zero-day~\cite{ahmad2023zeroday} detection assume that the few labels exist; we ask how to obtain them during an attack and compare against self-training and ILAB-style queries.
+
+\subsection{Cluster-based labelling and alert triage}
+Active learning chooses which instances to label~\cite{settles2009active} and has been applied to intrusion detection since G{\"o}rnitz et al.~\cite{gornitz2009active}. Hierarchical sampling~\cite{dasgupta2008hierarchical}, the closest prior method, labels random points in the nodes of a cluster tree, refines the pruning where labels disagree and assigns a node its majority label once a confidence bound on its purity allows; it bounds the symmetric labelling error of a static pool. ILAB~\cite{beaugnon2017ilab} combines rare-category detection with uncertainty sampling to build training sets with an analyst. Alarm clustering~\cite{julisch2003clustering} and DeepCASE~\cite{vanede2022deepcase} let analysts handle clusters of alarms or events. Our procedure runs once per window under a budget of 16 labels, verifies only the residual that the model calls benign, so a mistake can only add alarms, and certifies attack purity, never benign purity.
+
+\subsection{Learners and evaluation practice}
+We pair the fast lane with experience replay~\cite{rolnick2019experience,chaudhry2019tiny} and the adaptive random forest~\cite{gomes2017arf}, and follow~\cite{sommer2010outside,arp2022dos,pendlebury2019tesseract} in ordering streams in time and keeping held-out data. Benchmark NIDS datasets have known labelling problems~\cite{engelen2021troubleshooting,liu2022error,lanvin2023errors,flood2024bad}; we use the NetFlow v3 feature sets~\cite{sarhan2022standard,luay2025temporal}.
+
+% =====================================================================
+\section{Problem Setting}
+\label{sec:problem}
+
+\subsection{Stream and label contract}
+A stream consists of windows $W_1,\dots,W_T$ of $n$ flows. Each flow has features $x\in\mathbb{R}^p$ and a label $y\in\{0,1\}$ (benign, attack). The first $T_0$ windows are labelled warm-up. In the standard unit-cost configuration, up to $B=128$ flow labels are obtained per evaluation window. A fast policy uses $k=16$ queries from this allocation after base prediction. The remaining 112 queries exclude those flows and their labels arrive after prediction in $W_{t+d}$. The baseline query policy is specified under Compared methods. In weighted-cost E4 and E6, the fast lane has 16 verification cost units and the bulk lane retains 112 delayed queries. A fast query consumes one or more units, so fewer than 16 fast verdicts can be obtained. Cost units and query counts are reported separately.
+After predicting $W_t$, the fast lane may raise additional alarms on its flows; the final decision is the prediction OR-ed with these alarms. The fast labels enter the learner's memory at once. A label oracle records every query and refuses any beyond the budget, and a test that flips every unqueried label checks that no prediction changes.
+
+\subsection{Scoring}
+Verified flows are known to the analyst, so we score each window only on the flows that the fast lane did not query and pool the confusion counts over windows. The main metrics are the cumulative Macro-F1 and the benign false positive rate (FPR). Pooled Macro-F1 weights attacks by volume, so we also report recall per attack family and burst detection. A burst is a maximal run of windows in which one attack subtype has at least 10 flows; it is detected in the first window where its subtype's recall reaches 0.5, and its latency is the number of windows until then (its full length if missed).
+
+Same-window alarms use labels of the scored window, even if only 16 of 4,096. In the prospective variant with horizon $h\ge1$, the clusters verified in $W_t$ are stored as signatures (a centroid and the 90th percentile of member distances) that raise alarms on model-benign flows of $W_{t+h}$, and the fast labels train the model before $W_{t+h}$. No label of the scored window is then used.
+
+% =====================================================================
+\section{Purity-Certified Verification}
+\label{sec:method}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=83mm]{workflow.pdf}
+\Caption{Purity-certified verification of one window. Of the 128 labels per window, 16 are verified at once and spent on clusters of model-benign flows; 112 arrive $d$ windows later.}\flabel{workflow}
+\end{figure}
+
+\subsection{Candidates and clustering space}
+The fast lane (Fig.~\fref{workflow}) works on the set $C_t$ of flows that the model predicts as benign: an attack the model detects needs no verification, while a burst it has not learned lies inside $C_t$. Flow features are heavy tailed, so $C_t$ is partitioned into $K$ clusters by $k$-means in the signed log space $z=\operatorname{sign}(x)\log(1+|x|)$.
+
+\subsection{Screening, confirmation and splitting}
+Clusters are processed as in Algorithm~\ref{alg:purity}: a cluster under confirmation is served first, otherwise the largest unscreened one, and each step labels one undrawn member drawn uniformly at random. A mixed cluster is split in two by $k$-means on its undrawn members if large enough. Clusters with fewer than $m$ members are skipped, and leftover fast labels are spent uniformly, so the learner always receives $k$ immediate labels.
+
+\begin{algorithm}[t]
+\Caption{Purity-certified verification of one window}
+\label{alg:purity}
+\small
+\begin{algorithmic}[1]
+\Require model-benign flows $C_t$, fast budget $k$, draws $r$, clusters $K$, minimum size $m$
+\State $Q \gets$ $k$-means partition of $C_t$ into $K$ clusters in $z$-space; $A \gets \emptyset$
+\While{$Q\neq\emptyset$ and fewer than $k$ labels used}
+  \State $c \gets$ largest cluster in $Q$ under confirmation, else largest in $Q$
+  \If{$|c|<m$} remove $c$ from $Q$; \textbf{continue} \EndIf
+  \State draw an undrawn member of $c$ uniformly; query its label
+  \If{all draws of $c$ are benign} remove $c$
+  \ElsIf{draws of $c$ are mixed}
+    \State remove $c$; split its undrawn members in two by $k$-means if at least $2m$ remain; add both to $Q$
+  \ElsIf{$c$ has $r$ draws, all attack}
+    \State remove $c$; $A \gets A\cup c$ \Comment{certified}
+  \EndIf
+\EndWhile
+\State spend unused fast labels uniformly over $W_t$
+\State \Return alarms $A$ and all fast labels
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{The certificate}
+Let a cluster $c$ hold $N$ flows of which a fraction $b$ is benign. The procedure certifies $c$ only if $r$ members drawn uniformly without replacement are all attacks. This happens with probability
+\begin{equation}
+P(\text{certify}\mid b)=\prod_{i=0}^{r-1}\frac{N(1-b)-i}{N-i}\;\le\;(1-b)^r .
+\elabel{pass}
+\end{equation}
+
+\begin{proposition}
+For a tolerance $\varepsilon$ and level $\delta$ with $(1-\varepsilon)^r\le\delta$, a cluster whose benign fraction exceeds $\varepsilon$ is certified with probability at most $\delta$. The bound holds for each cluster conditionally on its membership, including clusters created by splitting.
+\end{proposition}
+
+\noindent\textit{Proof.} By~\eref{pass}, $P(\text{certify}\mid b)\le(1-b)^r<(1-\varepsilon)^r\le\delta$ for $b>\varepsilon$. A child cluster is formed from undrawn members by a partition that uses features only, and its draws are fresh uniform draws from its own members, so the same argument applies to it given its membership.
+\hfill$\square$
+
+
+The rule equals requiring that the one-sided Clopper--Pearson lower bound~\cite{clopper1934use} on the attack fraction from $r$ successes in $r$ trials, $\delta^{1/r}$, reaches $1-\varepsilon$; for $r=4$ and $\delta=0.25$ this gives $\varepsilon=0.293$, and we use $\varepsilon=0.3$, for which $0.7^4=0.24\le\delta$. Fixing $r$ fixes the test. Three caveats matter. First, the bound concerns the analyst's labels. With independent flips at rate $\eta$, a draw reads benign with probability $b(1-2\eta)+\eta$, which exceeds $\varepsilon$ when $b>\varepsilon$ and $\varepsilon\le0.5$, so the bound holds for fresh flips per draw and approximately when flips are fixed per flow, as in our experiments; correlated errors are not covered and are tested in Section~\ref{sec:noise}. Second, a certified cluster with $b\le\varepsilon$ can still add up to $\varepsilon N$ false alarms. Third, the guarantee is per test, not per window. Section~\ref{sec:audit} measures these effects.
+
+E6 ran on an AMD EPYC 7413 with one CPU thread per run. For noisy purity the mean summed processing time was 0.100~s per window across 45 runs. This sums prediction and decision, fast verification computation, and updates attributed to the labelled window. Analyst time is excluded.
+
+% =====================================================================
+\section{Experimental Setup}
+\label{sec:setup}
+
+\begin{table}[t]
+\centering
+\Caption{Experimental parameters.}\tlabel{params}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.47\columnwidth}>{\raggedright\arraybackslash}p{0.5\columnwidth}@{}}
+\toprule
+Parameter & Value\\
+\midrule
+Window size $n$; windows $T$; warm-up $T_0$ & 4{,}096 flows; 36; 4\\
+Labels per window $B$; fast labels $k$ & 128; 16 (4, 32 in ablations)\\
+Label delay $d$ (windows) & 5 (1, 2, 10)\\
+Draws $r$; tolerance $\varepsilon$; level $\delta$ & 4; 0.3; 0.25\\
+Initial clusters $K$; minimum size $m$ & 8; 10\\
+Clustering & $k$-means, signed-log space\\
+ER memory; replayed per update & 1{,}024; 512 flows\\
+Network; training & 4$\times$64 blocks + 64 fusion; AdamW $2\cdot10^{-3}$, 2 epochs per window, batch 128\\
+ARF & 5 trees, grace 50, 30\% features\\
+Analyst error rate $\eta$ & 10\% (5\% for two lanes)\\
+Seeds per dataset & 3 streams $\times$ 5 models\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+\subsection{Datasets and streams}
+We use a data-stream formulation because the decision is a label for an arriving flow and the model must operate while only some earlier verdicts are available. Chronology specifies which features and labels are available for each decision. The benchmark does not require forecasting a future traffic value from a uniformly sampled series.
+
+The data roles are listed in Tab.~\tref{data_roles}. The three NetFlow development datasets were used for model and design selection. The original CIC-IDS2017 and CIDDS-001 served as held-out evaluation datasets. CTU-13 extends held-out evaluation, and the corrected CIC-IDS2017 release is a sensitivity check on the original capture rather than an additional independent capture. The original CIC-IDS2017 feature files are ordered by capture day and row. Other streams are ordered by flow start time. Each capture is divided into 36 equal-count segments and, in the default setting, 4,096 flows are sampled per segment in chronological order. Three stream seeds draw disjoint samples within each dataset. Preprocessing is fitted on four labelled warm-up windows, followed by 32 evaluation windows.
+
+\begin{table}[t]
+\centering
+\Caption{Data roles. The final column gives the datasets used in the targeted E6 and E7 experiments.}\tlabel{data_roles}
+\small
+\begin{tabular}{@{}lll@{}}
+\hline
+Dataset & Role & E6/E7\\
+\hline
+NF-UNSW-NB15-v3 & Development & \\
+NF-CSE-CIC-IDS2018-v3 & Development & Yes\\
+NF-ToN-IoT-v3 & Development & \\
+CIC-IDS2017, original & Held-out & \\
+CIC-IDS2017, corrected & Held-out sensitivity & \\
+CIDDS-001 & Held-out & Yes\\
+CTU-13 & Held-out extension & Yes\\
+\hline
+\end{tabular}
+\end{table}
+
+NF-BoT-IoT is not used: only 0.3\% of its flows are benign (about 13 per window), too few to estimate a benign FPR. Its contradictory duplicates alone would not justify the exclusion: without identifiers, predicting the majority label of each feature vector gives 0.78 Macro-F1 at 61\% FPR, but with the port numbers our models see it gives 0.994 at 1.4\%. On NF-ToN, 2.7\% of flows share their feature vector with a flow of the opposite label; rebuilding its streams without them moved every method by at most 0.015 Macro-F1 and 1.2 FPR percentage points and kept the direction of every contrast of the certified lane (its F1 difference to uniform + kNN stays within $\pm0.01$). ER with immediate labels still has a 3.0\% FPR without them, so the 2--4\% FPR of most methods on NF-ToN is not caused by these duplicates.
+
+All neural learners share one network of four 64-unit encoder blocks over contiguous feature slices, fused by a 64-unit layer with layer normalisation; ARF~\cite{gomes2017arf} is the tree-based learner. Both were configured on separate development streams (Tab.~\tref{params}).
+
+\subsection{Compared methods}
+Without a fast lane we report ER with immediate labels ($d=0$, a reference not attainable under delay), ER, ER with IWMS replay~\cite{csaba2024label}, ER with uncertainty queries (the 128 flows closest to the threshold~\cite{olimpio2023model}) and ARF. With $k=16$ fast labels on ER we compare five ways to spend them:
+\begin{itemize}
+\item \emph{uniform}: random fast labels, no propagation;
+\item \emph{uniform + kNN}: random fast labels, and each model-benign flow takes the label of its nearest verified flow;
+\item \emph{hierarchical sampling}: Dasgupta and Hsu~\cite{dasgupta2008hierarchical} on a Ward tree~\cite{ward1963hierarchical} of the model-benign flows;
+\item \emph{representative}: 16 $k$-means clusters, one label per cluster on the flow nearest the centroid, verdict spread without a test;
+\item \emph{purity-certified}: Algorithm~\ref{alg:purity} with the values of Tab.~\tref{params}.
+\end{itemize}
+Two lanes improve the learner instead of propagating. \emph{Self-training} adds uniform fast labels and trains on confident predictions of the current window (probability $\ge0.95$, up to 256 flows per class)~\cite{botacin2025label}. \emph{ILAB-style queries} spend half of the fast labels on flows closest to the threshold and half on the most atypical member of each model-benign cluster~\cite{beaugnon2017ilab}, and raise only queried attacks. A label-free \emph{anomaly lane} raises model-benign flows that an Isolation Forest~\cite{liu2008isolation} fitted on labelled benign memory scores above its 99th percentile. The representative and certified lanes are also run with immediate labels ($d=0$).
+
+\subsection{Analyst errors}
+Errors hit fast labels only, at rate $\eta$. \emph{Independent}: each queried flow's label is flipped with probability $\eta$, fixed per flow. \emph{Look-alike groups}: each window is split into 32 $k$-means groups by the oracle, each group is misjudged with probability $\eta$, and every queried flow of a misjudged group gets the wrong label. \emph{Missed subtypes}: each attack subtype in the window is missed with probability $\eta$, and its queried flows are labelled benign.
+
+\subsection{Protocol and statistics}
+Each condition uses three stream seeds and five model seeds per dataset. Within an evaluation stream, the learner first predicts the current window using earlier updates. Fast verification then queries a subset of the current flows. Any delayed supervision due for this step is delivered after prediction and used for subsequent windows. In particular, a delayed label from $W_t$ becomes available after the base predictions of $W_{t+d}$. For the sub-window conditions, only the first part of a window may supply fast queries, and any propagated alarms apply only to the later part. Fast and delayed labels affect the learner in subsequent windows. Held-out here describes exclusion from configuration selection. During evaluation, models still update sequentially under the declared label schedule.
+
+The revision adds comparisons with AOC-IDS, CND-IDS and SOUL adapted to the common label protocol, alongside online and continual baselines. Direct comparisons of verification rules use the same experience-replay learner, stream and seed. The earlier study sets $r=4$ and $K=8$ on development data. Adaptive-$K$ results and the post-review experiments are sensitivity and control analyses. They do not imply a new prospective validation on independent deployments.
+
+\paragraph{Joint latency and cost (E6).}
+For NF-CSE, CIDDS-001 and CTU-13, all three verification rules use the first 2,048 flows for fast queries and may propagate alarms only to the same 2,048 later flows. The bulk delay is five windows, with 112 delayed queries. The fast lane has a hard cap of 16 cost units. A query has cost two when the base model's attack score $s$ satisfies $|s-0.5|<0.25$, and cost one otherwise. The rules are representative, four-draw purity verification with unanimity, and the corresponding majority variant. The two multi-draw rules share their initial clustering configuration but may query different flows after their decisions diverge. We test clean labels and independent flips with probability 0.10. The halfway point is defined by position in the flow sequence. The cost units and turnaround are simulated. E6 has 270 runs.
+
+\paragraph{Early supervision and propagation controls (E7).}
+E7 compares delayed-only ER with 128 uniform delayed queries against the noisy E6 purity configuration with the same verification budget and query/update logic but with suffix alarms suppressed. Both score the same suffix as E6. This contrast changes both acquisition policy and label timing, so it estimates the combined early-verification policy rather than a timing-only effect. E7 has 90 runs on a Windows CPU environment. Differences between its two arms are computed within that environment. Separately, to isolate propagation in the Linux E6 runs, we reverse the logged additions to the suffix confusion matrix. Each added alert flips one benign model prediction. Added attack alerts move from true positives back to false negatives, and added benign alerts from false positives back to true negatives. The E6 configuration does not use propagated alerts for training, so this comparison holds queries and updates fixed.
+
+\paragraph{Scoring and aggregation.}
+For E6 and E7, confusion counts are pooled over the scored suffixes within each run. We pair methods by dataset, stream seed and model seed, average the five paired differences within a stream and give each stream equal weight. We report Macro-F1, benign false-positive rate (FPR) and attack recall. We also report whole-window burst detection where relevant. The nine streams represent three sources, so the comparisons are descriptive. Model seeds quantify algorithmic variability within a stream and are not independent deployments. The supplementary reanalysis reports stream-effect ranges and leave-one-source-out sensitivity; these are not population confidence intervals or tests of equivalence. The main-window analyses retain their unqueried-flow scoring, with all-flow scoring as a sensitivity check.
+
+% =====================================================================
+\paragraph{Development-only mechanism pilot.}
+A separate 44-run pilot on existing NF-CSE and NF-ToN development streams holds acquisition IDs and noisy verdicts fixed while changing their training availability. The supplement reports this mechanism control and exploratory coverage/adaptive-K variants. They do not replace the main method or constitute independent confirmation.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Verification with joint latency and cost}
+Tab.~\tref{e6_pairs} compares three rules on the same flows after fast verdicts become available. With clean labels, the purity rule has approximately the same Macro-F1 as representative sampling, with fewer false positives and lower attack recall. Under independent label errors, purity reduces FPR against representative on all nine streams. The majority rule recovers most of the gain over representative. Unanimity reduces FPR by a further 0.96 percentage points relative to majority while lowering recall by 1.47 percentage points. Every evaluated E6 window spent 16 cost units. Across the E6 runs, the mean number of fast verdicts per window ranged from 15.34 to 16.00.
+
+\begin{table}[t]
+\centering
+\Caption{E6 paired differences on the common window suffix, in percentage points. Each row gives purity minus the comparison method, averaged over nine streams.}\tlabel{e6_pairs}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Comparison & $\Delta$F1 & $\Delta$FPR & $\Delta$recall\\
+\hline
+Clean, purity vs. representative & 0.00 & -0.67 & -2.99 \\
+Clean, purity vs. majority & +0.80 & -0.44 & -0.10 \\
+10\% flips, purity vs. representative & +12.12 & -12.00 & -6.08 \\
+10\% flips, purity vs. majority & +0.91 & -0.96 & -1.47 \\
+\hline
+\end{tabular}
+\end{table}
+
+\subsection{Early supervision and the effect of propagation}
+In the local E7 controls, fast verification improves suffix recall and Macro-F1 over delayed-only ER on all nine streams even when propagation is suppressed. The FPR increases by 0.02 percentage points on average. Omitting each dataset in turn leaves a recall improvement of 10.79--12.48 percentage points. The separate E6 comparison on the Linux server shows that propagating verdicts increases recall on CTU-13 and NF-CSE. On CIDDS-001 it produces no additional true positives and slightly increases FPR. Tab.~\tref{e7_controls} reports the two contrasts separately. The local replay and Linux analysis use different software environments, so their effects are not summed.
+
+\begin{table}[t]
+\centering
+\Caption{Matched suffix contrasts in percentage points. The E7 contrast uses the two local controls. The E6 contrast reverses added alerts within each noisy purity run. Dataset rows use three streams each.}\tlabel{e7_controls}
+\small
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\hline
+Comparison & $\Delta$F1 & $\Delta$FPR & $\Delta$recall\\
+\hline
+E7: fast verification vs. delayed ER & +6.81 & +0.02 & +11.42 \\
+\quad CIDDS-001 & +4.07 & +0.04 & +12.68 \\
+\quad CTU-13 & +5.48 & +0.02 & +9.31 \\
+\quad NF-CSE & +10.88 & 0.00 & +12.28 \\
+E6: propagate vs. suppress & +8.57 & +0.45 & +16.08 \\
+\quad CIDDS-001 & -0.12 & +0.09 & 0.00 \\
+\quad CTU-13 & +9.50 & +0.30 & +21.30 \\
+\quad NF-CSE & +16.34 & +0.94 & +26.93 \\
+\hline
+\end{tabular}
+\end{table}
+
+All 47,040 E4 evaluation windows met the fast cost cap. Mean fast verdicts per window ranged from 13.59 to 16.00 across E4 runs. With 10\% independent errors and Boundary-2 cost but immediate fast verification, purity improves Macro-F1 by 8.22 percentage points and reduces FPR by 9.90 percentage points against representative, while recall falls by 12.51 percentage points. Smaller groups remain difficult. Under noisy E6 purity on CTU-13, flow recall was 14.2\% in subtype-window groups of 1--9 flows and 47.2\% in groups of at least 200 flows. These size groups describe the volume of flows within a window.
+
+Across seven benchmark versions, the budget-aligned AOC-IDS, CND-IDS and SOUL adapters at $d=5$ yield mean Macro-F1 values of 0.627, 0.733 and 0.690, respectively, with benign FPRs of 34.32\%, 9.00\% and 15.80\%. These are software adaptations under the study's label contract. With the same early access, purity reduces FPR against representative propagation on average with both HAT and GBDT, with a corresponding reduction in Macro-F1. The per-dataset conditions are available in the archived main summary.
+
+The separate supplement reports sensitivity to the fast-query budget, window size, bulk delay and fast-label availability (Supplementary Table~S4, Supplementary Table~S3, Supplementary Table~S1, Supplementary Table~S2). The size-dependent setting holds the query rate per flow fixed, while rounding the bulk delay to whole windows. At 8,192 flows, two windows span 16,384 flow positions, compared with 20,480 in the default configuration. The Adaptive-$K$ variant selects a cluster count from features under a budget constraint. Its clean mean Macro-F1 is 0.54 percentage points below the fixed-$K$ configuration across the seven dataset versions. We retain the fixed configuration for the principal comparisons.
+
+\begin{table*}[t]
+\centering
+\Caption{Cumulative Macro-F1 (benign FPR, \%) on the flows not queried by the fast lane; 128 labels per window, $k=16$ of them fast. Means over 3 stream $\times$ 5 model seeds; subscript: half-range of the stream means. $^\dagger$All labels immediate. --: not run.}\tlabel{main}
+\small\setlength{\tabcolsep}{1pt}
+\begin{tabular}{lccccc}
+\toprule
+& \multicolumn{3}{c}{Development} & \multicolumn{2}{c}{Held-out}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-6}
+Method & NF-UNSW & NF-CSE & NF-ToN & CIC-IDS2017 & CIDDS-001\\
+\midrule
+ER, labels without delay$^\dagger$ & \closuremetric{0.997}{0.001}{0.0} & \closuremetric{0.813}{0.008}{0.2} & \closuremetric{0.886}{0.006}{3.3} & \closuremetric{0.773}{0.025}{0.2} & \closuremetric{0.989}{0.002}{0.3}\\
+\quad + representative$^\dagger$ & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.951}{0.005}{1.0} & \closuremetric{0.937}{0.003}{6.5} & \closuremetric{0.962}{0.001}{1.4} & --\\
+\quad + purity-certified$^\dagger$ & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.955}{0.004}{0.2} & \closuremetric{0.921}{0.004}{4.3} & \closuremetric{0.936}{0.009}{0.6} & --\\
+\midrule
+\multicolumn{6}{l}{\textit{Label delay $d=5$ windows}}\\
+ER & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.476}{0.006}{0.1} & \closuremetric{0.749}{0.009}{2.0} & \closuremetric{0.493}{0.010}{0.2} & \closuremetric{0.941}{0.014}{0.3}\\
+ER + IWMS & \closuremetric{0.996}{0.001}{0.0} & \closuremetric{0.470}{0.001}{0.1} & \closuremetric{0.739}{0.013}{4.2} & \closuremetric{0.464}{0.012}{0.3} & \closuremetric{0.911}{0.043}{0.6}\\
+ER + uncertainty AL & \closuremetric{0.998}{0.000}{0.0} & \closuremetric{0.470}{0.000}{0.1} & \closuremetric{0.548}{0.070}{0.6} & \closuremetric{0.437}{0.001}{0.2} & \closuremetric{0.942}{0.014}{0.2}\\
+ARF & \closuremetric{0.998}{0.000}{0.0} & \closuremetric{0.594}{0.053}{0.2} & \closuremetric{0.752}{0.012}{11.6} & \closuremetric{0.451}{0.018}{5.5} & \closuremetric{0.864}{0.004}{0.4}\\
+Anomaly lane (label-free) & \closuremetric{0.963}{0.010}{0.8} & \closuremetric{0.677}{0.047}{1.1} & \closuremetric{0.832}{0.016}{7.1} & \closuremetric{0.640}{0.063}{1.7} & \closuremetric{0.975}{0.002}{1.4}\\
+Uniform fast labels & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.660}{0.048}{0.1} & \closuremetric{0.808}{0.017}{2.6} & \closuremetric{0.577}{0.036}{0.3} & \closuremetric{0.989}{0.002}{0.3}\\
+Uniform + self-training & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.645}{0.091}{0.1} & \closuremetric{0.806}{0.023}{2.6} & \closuremetric{0.552}{0.054}{0.4} & --\\
+ILAB-style queries & \closuremetric{0.999}{0.000}{0.0} & \closuremetric{0.611}{0.038}{0.0} & \closuremetric{0.820}{0.029}{2.7} & \closuremetric{0.538}{0.046}{0.2} & --\\
+Uniform + kNN & \closuremetric{0.974}{0.015}{0.6} & \closuremetric{0.897}{0.013}{3.3} & \closuremetric{0.915}{0.006}{8.8} & \closuremetric{0.937}{0.005}{3.7} & \closuremetric{0.958}{0.006}{2.9}\\
+Hierarchical sampling & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.856}{0.015}{1.0} & \closuremetric{0.897}{0.003}{7.1} & \closuremetric{0.864}{0.008}{4.4} & \closuremetric{0.989}{0.002}{0.3}\\
+Representative (uncertified) & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.943}{0.009}{1.1} & \closuremetric{0.934}{0.005}{6.4} & \closuremetric{0.955}{0.003}{1.8} & \closuremetric{0.990}{0.001}{0.4}\\
+Purity-certified & \closuremetric{0.997}{0.000}{0.0} & \closuremetric{0.950}{0.005}{0.4} & \closuremetric{0.911}{0.003}{3.8} & \closuremetric{0.918}{0.017}{1.1} & \closuremetric{0.989}{0.002}{0.3}\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Main comparison}
+\label{sec:main}
+
+
+
+Label delay costs ER most on NF-CSE and CIC-IDS2017 (Tab.~\tref{main}): Macro-F1 falls from 0.81 and 0.77 with immediate labels to 0.48 and 0.49 at $d=5$; NF-UNSW and CIDDS-001 are (nearly) saturated. The evaluated learner-side variants show smaller gains: IWMS and uncertainty sampling stay at or below ER, ARF pays an FPR of 11.6\% on NF-ToN, and neither self-training ($-0.015$ and $-0.025$ on NF-CSE and CIC-IDS2017) nor ILAB-style queries ($-0.049$, $-0.039$) improve on uniform fast labels. The anomaly lane adds 0.02--0.06 on NF-CSE, NF-ToN and CIC-IDS2017 at an FPR up to 4.6 percentage points higher.
+
+Under delayed supervision, the relative value of propagation varies with the capture and the FPR. Supplementary Table~S1 reports the full available bulk-delay sweep for ER and purity. NF-CSE and CIC-IDS2017 exhibit larger losses under bulk delay for ER than for purity, at the cost of higher FPR in several settings.
+
+Among the propagating lanes the certified lane has the lowest FPR on NF-CSE, NF-ToN and CIC-IDS2017 (every stream but one) and a higher F1 than hierarchical sampling on every stream ($+0.094$, $+0.015$, $+0.054$). Against uniform + kNN it is higher on NF-CSE ($+0.053$), lower by 0.003 on NF-ToN (a descriptive difference) and lower on two of three CIC-IDS2017 streams ($-0.019$). With clean labels the comparison is a trade-off, and the certified lane sits at its low-alarm end.
+
+\subsection{F1 and false alarms}
+\label{sec:tradeoff}
+
+The representative lane trades recall for false alarms through its number of clusters, the certified lane through its number of draws $r$. Since a lower $r$ also certifies more clusters, a control raises at most one certified cluster per window (Supplementary Table~S8): at equal volume, $r=1$ has a 0.014--0.018 lower F1 and a 1.0--3.2 percentage points higher FPR than $r=4$ on every stream of NF-CSE, NF-ToN and CIC-IDS2017.
+
+\begin{table}[t]
+\centering
+\Caption{Acceptance rule on identical clusters (same partition, screening, splitting and 16 labels as the certified lane). Macro-F1 (FPR, \%) on unqueried flows at $d=5$; analyst errors at 10\%; CIC-IDS2017 run once.}\tlabel{acceptance}
+\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Labels & Raise a cluster on & NF-CSE & NF-ToN & CIC-IDS2017\\
+\midrule
+clean & one label ($r=1$) & 0.930 (1.4) & 0.916 (7.8) & 0.929 (2.9)\\
+ & majority of four & 0.947 (0.3) & 0.917 (5.0) & 0.925 (1.6)\\
+ & all four (certificate) & 0.950 (0.4) & 0.911 (3.8) & 0.918 (1.1)\\
+\midrule
+independent & one label ($r=1$) & 0.764 (11.8) & 0.859 (17.0) & 0.821 (10.4)\\
+ & majority of four & 0.920 (0.7) & 0.902 (5.4) & 0.896 (1.5)\\
+ & all four (certificate) & 0.883 (0.5) & 0.889 (3.7) & 0.870 (0.9)\\
+\midrule
+look-alike groups & one label ($r=1$) & 0.789 (10.4) & 0.847 (18.7) & 0.809 (14.7)\\
+ & majority of four & 0.877 (3.6) & 0.866 (12.0) & 0.845 (7.6)\\
+ & all four (certificate) & 0.882 (2.2) & 0.862 (9.7) & 0.847 (4.5)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+To separate the certificate from the clustering, Tab.~\tref{acceptance} changes only the rule that raises a cluster: one attack label ($r=1$), a strict majority of four uniform draws (as in hierarchical sampling), or all four (the certificate). Repeated random draws matter most: against one label, the certificate has a lower FPR on every stream in all three label conditions (1.0--4.0 percentage points on clean labels, 8.3--13.2 with analyst errors), a similar F1 on clean labels ($-0.011$ to $+0.020$) and a 0.015--0.12 higher F1 with errors. Requiring all draws rather than a majority lowers the FPR further, on every NF-ToN and CIC-IDS2017 stream with clean labels (0.5--1.2 percentage points) and on every stream under group errors (1.4--3.1 percentage points), and yields the bound. It is a dial, not a free gain: under independent errors the majority rule, which tolerates one flipped draw, keeps 0.013--0.036 more Macro-F1 at a 0.2--1.7 percentage points higher FPR.
+
+%
+
+\subsection{Analyst errors}
+\label{sec:noise}
+
+
+Supplementary Fig.~S1 applies two of the error models of Section~\ref{sec:setup} at 10\%; the third is reported in the text. Only the certified lane stays in the low-FPR corner under both error models.
+
+\emph{Independent errors.} Lanes that spread each verdict to a cluster or neighbourhood turn one mislabelled benign flow into many false alarms: the representative lane and uniform + kNN reach an FPR of 9.5--18.0\% on every dataset. The certified lane needs $r$ attack labels in a row, so its FPR stays at 0.1--3.7\%, below the representative lane's on every stream of all five datasets (CIDDS-001 not shown), by 9.4--12.8 percentage points per dataset and 6.6--13.7 per stream. It loses recall instead, up to 0.067 Macro-F1 (NF-CSE). Hierarchical sampling is the other robust lane, with a lower F1 on NF-CSE and a higher FPR elsewhere.
+
+\emph{Look-alike groups.} Correlated errors can affect several sampled labels at once. Supplementary Table~S5 reports the available representative, hierarchical and purity comparisons, including the two-draw and adaptive variants. Hierarchical sampling is competitive under this error model and has higher Macro-F1 on several datasets.
+
+\emph{Missed subtypes.} Supplementary Table~S6 reports the recall and FPR of the clean and missed-subtype conditions by dataset.
+\subsection{Prospective verification and attack bursts}
+\label{sec:prospective}
+
+\begin{table*}[t]
+\centering
+\Caption{Prospective verification and burst detection at $d=5$, $k=16$. For each dataset: Macro-F1 on unqueried flows, then detected bursts (\%) / mean latency (windows). $h$: windows between verification and use; $h\ge1$ uses no label of the scored window.}\tlabel{prospective}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+& \multicolumn{2}{c}{NF-CSE} & \multicolumn{2}{c}{NF-ToN} & \multicolumn{2}{c}{CIC-IDS2017}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+Method & F1 & Bursts & F1 & Bursts & F1 & Bursts\\
+\midrule
+ER, labels without delay & 0.813 & 51 / 1.8 & 0.886 & 74 / 0.6 & 0.773 & 38 / 1.7\\
+ER, $d=5$ & 0.476 & 0 / 2.5 & 0.749 & 53 / 1.8 & 0.493 & 2 / 2.4\\
+Uniform fast labels & 0.660 & 29 / 2.1 & 0.808 & 57 / 1.1 & 0.577 & 17 / 2.1\\
+Representative, $h=0$ & 0.943 & 85 / 1.0 & 0.934 & 89 / 0.2 & 0.955 & 67 / 0.7\\
+Representative, $h=1$ & 0.752 & 60 / 1.7 & 0.857 & 74 / 0.6 & 0.819 & 43 / 1.5\\
+Purity-certified, $h=0$ & 0.950 & 82 / 1.1 & 0.911 & 72 / 0.5 & 0.918 & 36 / 1.3\\
+Purity-certified, $h=1$ & 0.759 & 57 / 1.8 & 0.854 & 63 / 1.0 & 0.814 & 39 / 1.6\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+With $h=1$, where no label of the scored window is used, the certified lane still raises Macro-F1 over ER at $d=5$ on every stream of every dataset (Tab.~\tref{prospective}): $+0.28$ on NF-CSE, $+0.11$ on NF-ToN and $+0.32$ on CIC-IDS2017. It stays below ER with immediate labels on the development streams ($-0.054$, $-0.032$) and is above it on two of three CIC-IDS2017 streams ($+0.040$).
+
+On NF-CSE, ER at $d=5$ detects none of the bursts, ER with immediate labels 51\% and the certified lane 82\%, with a mean latency of 1.1 windows. On CIC-IDS2017 the certified lane detects only 36\%, like ER with immediate labels (38\%), against 67\% for the representative lane: its F1 gain there comes from the large bursts, such as the denial-of-service bursts of the third capture day, which it recognises within one window while ER with delayed labels never does (Section~\ref{sec:operations}).
+
+\subsection{Ablations and controls}
+\label{sec:ablations}
+
+
+\paragraph{Fast-label budget.}
+Supplementary Table~S8 reports the fast-budget comparison. Supplementary Table~S4 also gives results for fixed and adaptive cluster counts and for holding $K=8$ when the fast-label count changes.
+\paragraph{Design choices.}
+Not splitting mixed clusters costs 0.017--0.019 on NF-CSE and CIC-IDS2017. Training on the alarms as pseudo-labels leaves F1 unchanged and raises the NF-ToN FPR from 3.8 to 4.4\%, so the gain comes from the alarms themselves.
+
+\paragraph{Clustering.}
+The grouping controls in Supplementary Table~S4 vary the partition, feature space and minimum cluster size. They also show the variation across fixed cluster counts on the evaluation sets.
+\subsection{Reusing verdicts across windows}
+\label{sec:memory}
+
+\begin{table}[t]
+\centering
+\Caption{Reusing verdicts: raised clusters alarm matching model-benign flows of later windows, for two windows or renewed by one draw per window. Macro-F1 (FPR, \%) at $d=5$, $k=16$; CIC-IDS2017 run once.}\tlabel{memory}
+\small
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{llccc}
+\toprule
+Lane & Memory & NF-CSE & NF-ToN & CIC-IDS2017\\
+\midrule
+Purity-certified & none & 0.950 (0.4) & 0.911 (3.8) & 0.918 (1.1)\\
+ & two windows & 0.910 (2.2) & 0.898 (7.8) & 0.933 (1.7)\\
+ & renewed by one draw & 0.948 (0.3) & 0.917 (4.3) & 0.926 (1.4)\\
+ & none, 10\% analyst errors & 0.883 (0.5) & 0.889 (3.7) & 0.870 (0.9)\\
+ & two windows, 10\% errors & 0.837 (2.7) & 0.891 (6.4) & 0.888 (2.3)\\
+\midrule
+Representative & none & 0.943 (1.1) & 0.934 (6.4) & 0.955 (1.8)\\
+ & two windows & 0.884 (4.8) & 0.873 (18.9) & 0.935 (4.8)\\
+ & renewed by one draw & 0.945 (1.0) & 0.925 (7.1) & 0.951 (2.0)\\
+ & none, 10\% analyst errors & 0.779 (10.6) & 0.868 (16.5) & 0.853 (10.7)\\
+ & two windows, 10\% errors & 0.618 (30.6) & 0.758 (38.8) & 0.731 (28.2)\\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+A burst lasts one to three windows, so a raised cluster could keep raising alarms in later windows through its signature (Section~\ref{sec:problem}), without new labels. Tab.~\tref{memory} applies this memory to both lanes: a certified verdict can be reused, an uncertified one cannot. Two windows of memory raise the representative lane's FPR on every stream of all three datasets, to 18.9\% on NF-ToN, and lower its F1 by 0.02--0.06, whereas the certified lane loses at most 0.04 and gains 0.015 on every CIC-IDS2017 stream. With 10\% analyst errors the uncertified memory reaches an FPR of 28--39\%, and the certified lane is 0.13--0.22 Macro-F1 higher and 26--32 FPR percentage points lower on every stream. Renewing each signature by one draw per window removes most of the damage for both lanes.
+
+\subsection{Certificate audit}
+\label{sec:audit}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=83mm]{certificate.pdf}
+\Caption{Share of tested clusters that were certified, against their true benign fraction $b$ (bins with at least 20 clusters). The line is the bound $(1-b)^4$ of~\eref{pass}.}\flabel{certificate}
+\end{figure}
+
+For every tested cluster the runner logs its size, its true number of benign flows and the outcome; the method never sees these labels. On clean labels the certified share follows the bound~\eref{pass} closely (Fig.~\fref{certificate}); clusters with a benign fraction of 0.3--0.5 were certified 13.5\% of the time against an averaged bound of 15.7\%. Most impure clusters are almost entirely benign and fail at screening, so the realised rate at which an impure cluster is certified is 0.28\% on the development streams and 0.43\% on CIC-IDS2017, against a bound of 24\%; 4.9\% and 4.5\% of certified flows are benign. With 10\% independent errors, impure clusters are still rarely certified (0.34\%), but only 59\% of nearly pure clusters are certified, against 95\% with clean labels. CIDDS-001 yields too few certified clusters to audit.
+
+%
+
+\subsection{Operational load}
+\label{sec:operations}
+
+
+Supplementary Table~S9 translates the rates into workload at full capture volume (extrapolated). Dividing the capture span by 16 gives 2.5--17 minutes per verdict under an illustrative sequential schedule. Analyst turnaround was not measured. Per 8-hour shift, the certified lane raises more flow-level false alarms than ER at $d=5$ (5,315 against 1,771 on NF-CSE, 4,936 against 818 on CIC-IDS2017) but the fewest of the propagating lanes on NF-CSE, NF-ToN and CIC-IDS2017, 1.6--3.2 times fewer than the representative lane. They arrive inside certified clusters, each handled as one alert group: 1.3--7.1 groups per shift, against 2.7--28.5 for the representative lane.
+
+On CIC-IDS2017, recall varies across attack families. Supplementary Table~S7 reports the pooled recall of ER, representative and purity for the families discussed here.
+
+% =====================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+With clean labels and a priority on recall, one trusted label per cluster is hard to beat. Under the independent error model, unanimity lowers false alarms relative to majority in the E6 comparison, with some loss of recall. Correlated errors can affect several draws together, and the practical trade-off depends on the dataset and the alternative verification rule.
+
+\subsection{Limitations}
+The streams come from scripted testbed captures, whose attacks are louder and more homogeneous than many real intrusions, which favours any cluster-based lane; small, slow or heterogeneous attacks gain little. Each dataset has three disjoint streams from one capture, so no per-dataset difference can be called significant. $r=4$ and $K=8$ were chosen on the development streams, and later held-out rounds followed earlier held-out results. Budget, fast share, uniform delayed labels and analyst latency are simulated, and no error model covers an analyst who errs more on the flows that matter most. The documented errors of the original CIC-IDS2017 release may also affect the families behind the held-out gain. The guarantee holds per tested cluster, not per window.
+
+% =====================================================================
+\section{Conclusions}
+\label{sec:conclusions}
+
+Early verification and alert propagation contribute through different mechanisms. The early-verification policy improves later predictions even when alert propagation is disabled; the E7 contrast also changes acquisition policy and does not isolate label timing alone. Propagation can recover additional attacks, especially on NF-CSE and CTU-13. Under noisy verification, unanimous decisions reduce false alarms relative to representative and majority rules, with a recall cost. Small attack groups remain difficult. These comparisons estimate performance under simulated verification schedules and costs.
+
+% =====================================================================
+\section*{Acknowledgments}
+This research received no external funding.
+The use of generative AI tools is declared at the end of the article.
+
+\section*{Data and Code Availability}
+The separate supplement contains sensitivity and operational tables. The accompanying anonymous reproducibility archive contains code, stream builders, per-run snapshots, the E6 suffix-alarm audit, and scripts that reproduce the E6/E7 and supplementary tables. The public traffic benchmarks are listed under Experimental Setup.
+
+\section*{Declaration of Conflicting Interests}
+The author declares no conflicting interests.
+
+\section*{Declaration of Generative AI Use}
+Claude (Anthropic; Claude Opus 5.5) was used to assist with manuscript preparation, literature and reference verification, experimental implementation, data analysis, and visualization. The author supervised and verified all AI-assisted outputs and takes full responsibility for the scientific integrity and content of this publication.
+
+\input{references.tex}
+\def\EndNotes{}
+\wyswietlnotke{1}
+
+\end{document}

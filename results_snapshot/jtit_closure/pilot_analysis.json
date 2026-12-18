@@ -1,0 +1,4760 @@
+{
+  "status": "development_pilot_not_confirmation",
+  "completed_runs": 44,
+  "matched_timing_pairs": 8,
+  "results": [
+    {
+      "suffix_macro_f1": 0.751133864859584,
+      "suffix_benign_fpr": 0.011811023622047244,
+      "suffix_attack_recall": 0.40924741760944416,
+      "scored_flows": 65536,
+      "suffix_tp": 3328,
+      "suffix_fn": 4804,
+      "suffix_fp": 678,
+      "suffix_tn": 56726,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_largest_reserve0",
+      "fast_labels_mean": 15.96875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.31370081874990774,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 276,
+          "detected": 44,
+          "recall": 0.15942028985507245
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7595,
+          "detected": 4289,
+          "recall": 0.5647136273864385
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1377,
+          "detected": 2,
+          "recall": 0.0014524328249818446
+        },
+        "bot": {
+          "support": 1542,
+          "detected": 398,
+          "recall": 0.25810635538262
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14291,
+          "detected": 5550,
+          "recall": 0.3883563081659786
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 541,
+          "detected": 44,
+          "recall": 0.08133086876155268
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 1,
+          "recall": 0.018518518518518517
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7222215006111469,
+      "suffix_benign_fpr": 0.00249111560170023,
+      "suffix_attack_recall": 0.33103787506148546,
+      "scored_flows": 65536,
+      "suffix_tp": 2692,
+      "suffix_fn": 5440,
+      "suffix_fp": 143,
+      "suffix_tn": 57261,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_largest_reserve0",
+      "fast_labels_mean": 15.59375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.2586815093751511,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 276,
+          "detected": 106,
+          "recall": 0.38405797101449274
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2148,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 11,
+          "recall": 0.4782608695652174
+        },
+        "ddos_attack_hoic": {
+          "support": 7587,
+          "detected": 2489,
+          "recall": 0.3280611572426519
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 1,
+          "recall": 0.125
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1376,
+          "detected": 76,
+          "recall": 0.055232558139534885
+        },
+        "bot": {
+          "support": 1546,
+          "detected": 788,
+          "recall": 0.5097024579560155
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14285,
+          "detected": 4207,
+          "recall": 0.2945047252362618
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 1,
+          "recall": 0.06666666666666667
+        },
+        "50-199": {
+          "support": 541,
+          "detected": 112,
+          "recall": 0.20702402957486138
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 13,
+          "recall": 0.23214285714285715
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.708832305220032,
+      "suffix_benign_fpr": 0.0006793951641000627,
+      "suffix_attack_recall": 0.3043531726512543,
+      "scored_flows": 65536,
+      "suffix_tp": 2475,
+      "suffix_fn": 5657,
+      "suffix_fp": 39,
+      "suffix_tn": 57365,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_largest_reserve4",
+      "fast_labels_mean": 15.9375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.27315015937540466,
+      "incomplete_mean": 1.375,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 435,
+          "detected": 42,
+          "recall": 0.09655172413793103
+        },
+        "dos_attacks_slowloris": {
+          "support": 274,
+          "detected": 43,
+          "recall": 0.15693430656934307
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7594,
+          "detected": 2093,
+          "recall": 0.27561232552014747
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1376,
+          "detected": 4,
+          "recall": 0.0029069767441860465
+        },
+        "bot": {
+          "support": 1549,
+          "detected": 780,
+          "recall": 0.5035506778566817
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14292,
+          "detected": 3732,
+          "recall": 0.2611251049538203
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 539,
+          "detected": 44,
+          "recall": 0.08163265306122448
+        },
+        "10-49": {
+          "support": 48,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.6995877511304659,
+      "suffix_benign_fpr": 0.0010103825517385548,
+      "suffix_attack_recall": 0.29033448106246923,
+      "scored_flows": 65536,
+      "suffix_tp": 2361,
+      "suffix_fn": 5771,
+      "suffix_fp": 58,
+      "suffix_tn": 57346,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_largest_reserve4",
+      "fast_labels_mean": 15.78125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.4227755593751681,
+      "incomplete_mean": 1.1875,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 435,
+          "detected": 42,
+          "recall": 0.09655172413793103
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 105,
+          "recall": 0.3776978417266187
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7596,
+          "detected": 1982,
+          "recall": 0.26092680358083203
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1376,
+          "detected": 4,
+          "recall": 0.0029069767441860465
+        },
+        "bot": {
+          "support": 1549,
+          "detected": 658,
+          "recall": 0.42479018721755973
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14294,
+          "detected": 3499,
+          "recall": 0.24478802294669091
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 543,
+          "detected": 106,
+          "recall": 0.19521178637200737
+        },
+        "10-49": {
+          "support": 48,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7195531800202644,
+      "suffix_benign_fpr": 0.011706501289108773,
+      "suffix_attack_recall": 0.35034431874077715,
+      "scored_flows": 65536,
+      "suffix_tp": 2849,
+      "suffix_fn": 5283,
+      "suffix_fp": 672,
+      "suffix_tn": 56732,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_size_stratified_reserve0",
+      "fast_labels_mean": 15.84375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.25873835937522927,
+      "incomplete_mean": 0.34375,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 279,
+          "detected": 44,
+          "recall": 0.15770609318996415
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2146,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 20,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7589,
+          "detected": 2156,
+          "recall": 0.28409540123863486
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1375,
+          "detected": 1,
+          "recall": 0.0007272727272727272
+        },
+        "bot": {
+          "support": 1549,
+          "detected": 215,
+          "recall": 0.13879922530664945
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14287,
+          "detected": 3234,
+          "recall": 0.22635962763351297
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 44,
+          "recall": 0.08088235294117647
+        },
+        "10-49": {
+          "support": 53,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.6383915637671203,
+      "suffix_benign_fpr": 0.027175806564002508,
+      "suffix_attack_recall": 0.24520413182488932,
+      "scored_flows": 65536,
+      "suffix_tp": 1994,
+      "suffix_fn": 6138,
+      "suffix_fp": 1560,
+      "suffix_tn": 55844,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_size_stratified_reserve0",
+      "fast_labels_mean": 15.9375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.40706474374997015,
+      "incomplete_mean": 0.46875,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 276,
+          "detected": 106,
+          "recall": 0.38405797101449274
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2148,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 20,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7590,
+          "detected": 1311,
+          "recall": 0.17272727272727273
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1371,
+          "detected": 17,
+          "recall": 0.012399708242159009
+        },
+        "bot": {
+          "support": 1549,
+          "detected": 215,
+          "recall": 0.13879922530664945
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14291,
+          "detected": 2390,
+          "recall": 0.1672381218948989
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 537,
+          "detected": 121,
+          "recall": 0.22532588454376165
+        },
+        "10-49": {
+          "support": 52,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7465111603923211,
+      "suffix_benign_fpr": 0.0012716883840847328,
+      "suffix_attack_recall": 0.36977373339891784,
+      "scored_flows": 65536,
+      "suffix_tp": 3007,
+      "suffix_fn": 5125,
+      "suffix_fp": 73,
+      "suffix_tn": 57331,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_size_stratified_reserve4",
+      "fast_labels_mean": 15.78125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.3545544656248012,
+      "incomplete_mean": 1.5,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 435,
+          "detected": 42,
+          "recall": 0.09655172413793103
+        },
+        "dos_attacks_slowloris": {
+          "support": 272,
+          "detected": 43,
+          "recall": 0.15808823529411764
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2148,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 18,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7595,
+          "detected": 2707,
+          "recall": 0.3564186965108624
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 1,
+          "recall": 0.125
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1377,
+          "detected": 160,
+          "recall": 0.11619462599854757
+        },
+        "bot": {
+          "support": 1547,
+          "detected": 765,
+          "recall": 0.4945054945054945
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14290,
+          "detected": 4453,
+          "recall": 0.3116165150454864
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 1,
+          "recall": 0.06666666666666667
+        },
+        "50-199": {
+          "support": 538,
+          "detected": 78,
+          "recall": 0.1449814126394052
+        },
+        "10-49": {
+          "support": 51,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7407489958177822,
+      "suffix_benign_fpr": 0.001080064107030869,
+      "suffix_attack_recall": 0.35907525823905556,
+      "scored_flows": 65536,
+      "suffix_tp": 2920,
+      "suffix_fn": 5212,
+      "suffix_fp": 62,
+      "suffix_tn": 57342,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_size_stratified_reserve4",
+      "fast_labels_mean": 15.625,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.08870355000010477,
+      "incomplete_mean": 1.28125,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 435,
+          "detected": 42,
+          "recall": 0.09655172413793103
+        },
+        "dos_attacks_slowloris": {
+          "support": 279,
+          "detected": 105,
+          "recall": 0.3763440860215054
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 18,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7593,
+          "detected": 2473,
+          "recall": 0.32569471881996576
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1374,
+          "detected": 3,
+          "recall": 0.002183406113537118
+        },
+        "bot": {
+          "support": 1549,
+          "detected": 802,
+          "recall": 0.5177533892834086
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14289,
+          "detected": 4133,
+          "recall": 0.28924347400097977
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 106,
+          "recall": 0.1948529411764706
+        },
+        "10-49": {
+          "support": 51,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.787211082236932,
+      "suffix_benign_fpr": 0.0011323252735001045,
+      "suffix_attack_recall": 0.4452779144121987,
+      "scored_flows": 65536,
+      "suffix_tp": 3621,
+      "suffix_fn": 4511,
+      "suffix_fp": 65,
+      "suffix_tn": 57339,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_adaptive_cost_aware",
+      "fast_labels_mean": 15.84375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 3.4375,
+      "fast_lane_seconds_mean": 0.253859124999849,
+      "incomplete_mean": 0.125,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 436,
+          "detected": 48,
+          "recall": 0.11009174311926606
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 28,
+          "recall": 0.10071942446043165
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 811,
+          "detected": 811,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2148,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7592,
+          "detected": 4824,
+          "recall": 0.6354056902002108
+        },
+        "brute_force__web": {
+          "support": 7,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1377,
+          "detected": 3,
+          "recall": 0.002178649237472767
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14288,
+          "detected": 5685,
+          "recall": 0.39788633818589025
+        },
+        "1-9": {
+          "support": 14,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 29,
+          "recall": 0.05330882352941176
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7338196362174433,
+      "suffix_benign_fpr": 0.0014284718834924395,
+      "suffix_attack_recall": 0.34800787014264634,
+      "scored_flows": 65536,
+      "suffix_tp": 2830,
+      "suffix_fn": 5302,
+      "suffix_fp": 82,
+      "suffix_tn": 57322,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_adaptive_cost_aware",
+      "fast_labels_mean": 15.96875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 3.40625,
+      "fast_lane_seconds_mean": 0.0767787406248317,
+      "incomplete_mean": 0.0625,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 436,
+          "detected": 48,
+          "recall": 0.11009174311926606
+        },
+        "dos_attacks_slowloris": {
+          "support": 280,
+          "detected": 105,
+          "recall": 0.375
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 811,
+          "detected": 811,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2143,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7586,
+          "detected": 3166,
+          "recall": 0.417347745847614
+        },
+        "brute_force__web": {
+          "support": 7,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1375,
+          "detected": 3,
+          "recall": 0.002181818181818182
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14277,
+          "detected": 4028,
+          "recall": 0.28213210058135463
+        },
+        "1-9": {
+          "support": 14,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 105,
+          "recall": 0.19301470588235295
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7636934875823315,
+      "suffix_benign_fpr": 0.00236917287993868,
+      "suffix_attack_recall": 0.40432857845548453,
+      "scored_flows": 65536,
+      "suffix_tp": 3288,
+      "suffix_fn": 4844,
+      "suffix_fp": 136,
+      "suffix_tn": 57268,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_adaptive_legacy",
+      "fast_labels_mean": 15.75,
+      "fast_cost_mean": 16.0,
+      "k_mean": 5.625,
+      "fast_lane_seconds_mean": 0.30741963437458253,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 434,
+          "detected": 45,
+          "recall": 0.10368663594470046
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 105,
+          "recall": 0.3776978417266187
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 811,
+          "detected": 811,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2147,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 19,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7585,
+          "detected": 3205,
+          "recall": 0.4225444957152274
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 1,
+          "recall": 0.3333333333333333
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1374,
+          "detected": 24,
+          "recall": 0.017467248908296942
+        },
+        "bot": {
+          "support": 1543,
+          "detected": 296,
+          "recall": 0.1918340894361633
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14268,
+          "detected": 4381,
+          "recall": 0.3070507429212223
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 1,
+          "recall": 0.06666666666666667
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 105,
+          "recall": 0.19301470588235295
+        },
+        "10-49": {
+          "support": 52,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7656835202369251,
+      "suffix_benign_fpr": 0.014093094557870531,
+      "suffix_attack_recall": 0.4450319724545007,
+      "scored_flows": 65536,
+      "suffix_tp": 3619,
+      "suffix_fn": 4513,
+      "suffix_fp": 809,
+      "suffix_tn": 56595,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_adaptive_legacy",
+      "fast_labels_mean": 15.71875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 5.71875,
+      "fast_lane_seconds_mean": 0.08071208749970538,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 434,
+          "detected": 45,
+          "recall": 0.10368663594470046
+        },
+        "dos_attacks_slowloris": {
+          "support": 279,
+          "detected": 106,
+          "recall": 0.37992831541218636
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 811,
+          "detected": 811,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2147,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 22,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7590,
+          "detected": 4240,
+          "recall": 0.5586297760210803
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1376,
+          "detected": 176,
+          "recall": 0.12790697674418605
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 215,
+          "recall": 0.13870967741935483
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14282,
+          "detected": 5456,
+          "recall": 0.38201932502450636
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 545,
+          "detected": 137,
+          "recall": 0.25137614678899084
+        },
+        "10-49": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.751133864859584,
+      "suffix_benign_fpr": 0.011811023622047244,
+      "suffix_attack_recall": 0.40924741760944416,
+      "scored_flows": 65536,
+      "suffix_tp": 3328,
+      "suffix_fn": 4804,
+      "suffix_fp": 678,
+      "suffix_tn": 56726,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_fixed8",
+      "fast_labels_mean": 15.96875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.25774403437526416,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 276,
+          "detected": 44,
+          "recall": 0.15942028985507245
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7595,
+          "detected": 4289,
+          "recall": 0.5647136273864385
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1377,
+          "detected": 2,
+          "recall": 0.0014524328249818446
+        },
+        "bot": {
+          "support": 1542,
+          "detected": 398,
+          "recall": 0.25810635538262
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14291,
+          "detected": 5550,
+          "recall": 0.3883563081659786
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 541,
+          "detected": 44,
+          "recall": 0.08133086876155268
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 1,
+          "recall": 0.018518518518518517
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7222215006111469,
+      "suffix_benign_fpr": 0.00249111560170023,
+      "suffix_attack_recall": 0.33103787506148546,
+      "scored_flows": 65536,
+      "suffix_tp": 2692,
+      "suffix_fn": 5440,
+      "suffix_fp": 143,
+      "suffix_tn": 57261,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_fixed8",
+      "fast_labels_mean": 15.59375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.07362863125001695,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 439,
+          "detected": 48,
+          "recall": 0.10933940774487472
+        },
+        "dos_attacks_slowloris": {
+          "support": 276,
+          "detected": 106,
+          "recall": 0.38405797101449274
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 814,
+          "detected": 814,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2148,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 11,
+          "recall": 0.4782608695652174
+        },
+        "ddos_attack_hoic": {
+          "support": 7587,
+          "detected": 2489,
+          "recall": 0.3280611572426519
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 1,
+          "recall": 0.125
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1376,
+          "detected": 76,
+          "recall": 0.055232558139534885
+        },
+        "bot": {
+          "support": 1546,
+          "detected": 788,
+          "recall": 0.5097024579560155
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14285,
+          "detected": 4207,
+          "recall": 0.2945047252362618
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 1,
+          "recall": 0.06666666666666667
+        },
+        "50-199": {
+          "support": 541,
+          "detected": 112,
+          "recall": 0.20702402957486138
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 13,
+          "recall": 0.23214285714285715
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.5508870092676478,
+      "suffix_benign_fpr": 0.0012716883840847328,
+      "suffix_attack_recall": 0.08952287260206591,
+      "scored_flows": 65536,
+      "suffix_tp": 728,
+      "suffix_fn": 7404,
+      "suffix_fp": 73,
+      "suffix_tn": 57331,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_cluster_stratified_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.25286074062557873,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 440,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 280,
+          "detected": 43,
+          "recall": 0.15357142857142858
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 813,
+          "detected": 813,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2153,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7602,
+          "detected": 232,
+          "recall": 0.030518284661931072
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 1,
+          "recall": 0.125
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 1,
+          "recall": 0.3333333333333333
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1372,
+          "detected": 49,
+          "recall": 0.03571428571428571
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14307,
+          "detected": 1086,
+          "recall": 0.07590689872090585
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 2,
+          "recall": 0.13333333333333333
+        },
+        "50-199": {
+          "support": 543,
+          "detected": 51,
+          "recall": 0.09392265193370165
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.5525334010654838,
+      "suffix_benign_fpr": 0.0014807330499616751,
+      "suffix_attack_recall": 0.09161337924249877,
+      "scored_flows": 65536,
+      "suffix_tp": 745,
+      "suffix_fn": 7387,
+      "suffix_fp": 85,
+      "suffix_tn": 57319,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_cluster_stratified_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.3572629406244232,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 440,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 280,
+          "detected": 105,
+          "recall": 0.375
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 813,
+          "detected": 813,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2153,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7602,
+          "detected": 1007,
+          "recall": 0.13246514075243357
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 2,
+          "recall": 0.25
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1372,
+          "detected": 49,
+          "recall": 0.03571428571428571
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 51,
+          "recall": 0.032903225806451615
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14307,
+          "detected": 1897,
+          "recall": 0.13259243726846998
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 2,
+          "recall": 0.13333333333333333
+        },
+        "50-199": {
+          "support": 543,
+          "detected": 128,
+          "recall": 0.23572744014732966
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.46759684639181137,
+      "suffix_benign_fpr": 0.0013413699393770469,
+      "suffix_attack_recall": 0.000983767830791933,
+      "scored_flows": 65536,
+      "suffix_tp": 8,
+      "suffix_fn": 8124,
+      "suffix_fp": 77,
+      "suffix_tn": 57327,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_cluster_stratified_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.24853084687470073,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 440,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 280,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 813,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2153,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7602,
+          "detected": 5,
+          "recall": 0.0006577216521967903
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1372,
+          "detected": 5,
+          "recall": 0.0036443148688046646
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14307,
+          "detected": 9,
+          "recall": 0.0006290626965820927
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 543,
+          "detected": 1,
+          "recall": 0.001841620626151013
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.5075774810315615,
+      "suffix_benign_fpr": 0.0014981534387847537,
+      "suffix_attack_recall": 0.041810132808657155,
+      "scored_flows": 65536,
+      "suffix_tp": 340,
+      "suffix_fn": 7792,
+      "suffix_fp": 86,
+      "suffix_tn": 57318,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_cluster_stratified_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.23823265624957912,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 440,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 280,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 813,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2153,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 21,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7602,
+          "detected": 348,
+          "recall": 0.04577742699289661
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1372,
+          "detected": 6,
+          "recall": 0.004373177842565598
+        },
+        "bot": {
+          "support": 1550,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14307,
+          "detected": 352,
+          "recall": 0.024603341021877403
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 543,
+          "detected": 2,
+          "recall": 0.003683241252302026
+        },
+        "10-49": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.6833724247642499,
+      "suffix_benign_fpr": 0.002229809769354052,
+      "suffix_attack_recall": 0.26770782095425477,
+      "scored_flows": 65536,
+      "suffix_tp": 2177,
+      "suffix_fn": 5955,
+      "suffix_fp": 128,
+      "suffix_tn": 57276,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_uniform_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.27302943750021313,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 438,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 812,
+          "detected": 812,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7583,
+          "detected": 3562,
+          "recall": 0.4697349334036661
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1373,
+          "detected": 201,
+          "recall": 0.14639475600874
+        },
+        "bot": {
+          "support": 1552,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14281,
+          "detected": 4527,
+          "recall": 0.31699460822071285
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 48,
+          "recall": 0.08823529411764706
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7059536541750558,
+      "suffix_benign_fpr": 0.0025085359905233084,
+      "suffix_attack_recall": 0.30410723069355633,
+      "scored_flows": 65536,
+      "suffix_tp": 2473,
+      "suffix_fn": 5659,
+      "suffix_fp": 144,
+      "suffix_tn": 57260,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_uniform_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.2186267156246231,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 438,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 43,
+          "recall": 0.15467625899280577
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 812,
+          "detected": 812,
+          "recall": 1.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7583,
+          "detected": 3501,
+          "recall": 0.4616906237636819
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 2,
+          "recall": 0.25
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1373,
+          "detected": 191,
+          "recall": 0.13911143481427532
+        },
+        "bot": {
+          "support": 1552,
+          "detected": 590,
+          "recall": 0.3801546391752577
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14281,
+          "detected": 5036,
+          "recall": 0.3526363700021007
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 2,
+          "recall": 0.13333333333333333
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 101,
+          "recall": 0.18566176470588236
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.46701010090634093,
+      "suffix_benign_fpr": 0.0006793951641000627,
+      "suffix_attack_recall": 0.00024594195769798326,
+      "scored_flows": 65536,
+      "suffix_tp": 2,
+      "suffix_fn": 8130,
+      "suffix_fp": 39,
+      "suffix_tn": 57365,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_uniform_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.19720060312488386,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 438,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 812,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7583,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1373,
+          "detected": 3,
+          "recall": 0.0021849963583394027
+        },
+        "bot": {
+          "support": 1552,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14281,
+          "detected": 2,
+          "recall": 0.00014004621525103285
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 1,
+          "recall": 0.001838235294117647
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.5597627111938819,
+      "suffix_benign_fpr": 0.0007664971082154554,
+      "suffix_attack_recall": 0.09936055090998525,
+      "scored_flows": 65536,
+      "suffix_tp": 808,
+      "suffix_fn": 7324,
+      "suffix_fp": 44,
+      "suffix_tn": 57360,
+      "dataset": "nf-cse-cic-ids2018-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_uniform_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.24861947187480382,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "dos_attacks_goldeneye": {
+          "support": 438,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowloris": {
+          "support": 278,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_slowhttptest": {
+          "support": 812,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "dos_attacks_hulk": {
+          "support": 674,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attacks_loic_http": {
+          "support": 2149,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_loic_udp": {
+          "support": 23,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos_attack_hoic": {
+          "support": 7583,
+          "detected": 1143,
+          "recall": 0.15073190030331005
+        },
+        "brute_force__web": {
+          "support": 8,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "sql_injection": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "brute_force__xss": {
+          "support": 3,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "infilteration": {
+          "support": 1373,
+          "detected": 2,
+          "recall": 0.0014566642388929353
+        },
+        "bot": {
+          "support": 1552,
+          "detected": 0,
+          "recall": 0.0
+        }
+      },
+      "volume_counts": {
+        "200+": {
+          "support": 14281,
+          "detected": 1145,
+          "recall": 0.0801764582312163
+        },
+        "1-9": {
+          "support": 15,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "50-199": {
+          "support": 544,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "10-49": {
+          "support": 56,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8502828084563974,
+      "suffix_benign_fpr": 0.038884348720111775,
+      "suffix_attack_recall": 0.7206825345071188,
+      "scored_flows": 65536,
+      "suffix_tp": 19893,
+      "suffix_fn": 7710,
+      "suffix_fp": 1475,
+      "suffix_tn": 36458,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_largest_reserve0",
+      "fast_labels_mean": 14.03125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.23948412187496615,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5925,
+          "detected": 1241,
+          "recall": 0.20945147679324894
+        },
+        "dos": {
+          "support": 1074,
+          "detected": 1,
+          "recall": 0.000931098696461825
+        },
+        "injection": {
+          "support": 2027,
+          "detected": 79,
+          "recall": 0.038973852984706465
+        },
+        "ddos": {
+          "support": 22154,
+          "detected": 18864,
+          "recall": 0.8514940868466191
+        },
+        "password": {
+          "support": 8508,
+          "detected": 7262,
+          "recall": 0.8535496003761166
+        },
+        "xss": {
+          "support": 15063,
+          "detected": 9252,
+          "recall": 0.6142202748456482
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 110,
+          "recall": 0.10194624652455977
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 7,
+          "recall": 0.3888888888888889
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 9,
+          "recall": 0.2903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 49,
+          "recall": 0.46226415094339623
+        },
+        "200+": {
+          "support": 55699,
+          "detected": 36772,
+          "recall": 0.6601913858417566
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 3,
+          "recall": 0.05454545454545454
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8718288210298335,
+      "suffix_benign_fpr": 0.041283315319115284,
+      "suffix_attack_recall": 0.7686845632721081,
+      "scored_flows": 65536,
+      "suffix_tp": 21218,
+      "suffix_fn": 6385,
+      "suffix_fp": 1566,
+      "suffix_tn": 36367,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_largest_reserve0",
+      "fast_labels_mean": 14.4375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.2199664468746505,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5928,
+          "detected": 1229,
+          "recall": 0.20732118758434548
+        },
+        "dos": {
+          "support": 1076,
+          "detected": 1,
+          "recall": 0.0009293680297397769
+        },
+        "injection": {
+          "support": 2033,
+          "detected": 36,
+          "recall": 0.017707820954254796
+        },
+        "ddos": {
+          "support": 22138,
+          "detected": 19259,
+          "recall": 0.8699521185292257
+        },
+        "password": {
+          "support": 8505,
+          "detected": 8094,
+          "recall": 0.9516754850088184
+        },
+        "xss": {
+          "support": 15070,
+          "detected": 10801,
+          "recall": 0.7167219641672197
+        },
+        "backdoor": {
+          "support": 1080,
+          "detected": 1007,
+          "recall": 0.9324074074074075
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 14,
+          "recall": 0.7777777777777778
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 6,
+          "recall": 0.1935483870967742
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 62,
+          "recall": 0.5849056603773585
+        },
+        "200+": {
+          "support": 55700,
+          "detected": 40384,
+          "recall": 0.7250269299820467
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8487815378065611,
+      "suffix_benign_fpr": 0.06018506313763741,
+      "suffix_attack_recall": 0.7428540376046082,
+      "scored_flows": 65536,
+      "suffix_tp": 20505,
+      "suffix_fn": 7098,
+      "suffix_fp": 2283,
+      "suffix_tn": 35650,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_largest_reserve4",
+      "fast_labels_mean": 14.21875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.22724756562558923,
+      "incomplete_mean": 3.4375,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5934,
+          "detected": 1620,
+          "recall": 0.2730030333670374
+        },
+        "dos": {
+          "support": 1078,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 21,
+          "recall": 0.01033464566929134
+        },
+        "ddos": {
+          "support": 22143,
+          "detected": 18768,
+          "recall": 0.8475816285056226
+        },
+        "password": {
+          "support": 8513,
+          "detected": 7116,
+          "recall": 0.8358980382943733
+        },
+        "xss": {
+          "support": 15083,
+          "detected": 10774,
+          "recall": 0.7143141284890274
+        },
+        "backdoor": {
+          "support": 1084,
+          "detected": 1030,
+          "recall": 0.9501845018450185
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 2,
+          "recall": 0.1111111111111111
+        },
+        "mitm": {
+          "support": 27,
+          "detected": 5,
+          "recall": 0.18518518518518517
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        },
+        "10-49": {
+          "support": 102,
+          "detected": 51,
+          "recall": 0.5
+        },
+        "200+": {
+          "support": 55739,
+          "detected": 39284,
+          "recall": 0.7047848005884569
+        },
+        "50-199": {
+          "support": 53,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8374148802867397,
+      "suffix_benign_fpr": 0.0391743336936177,
+      "suffix_attack_recall": 0.6946346411621925,
+      "scored_flows": 65536,
+      "suffix_tp": 19174,
+      "suffix_fn": 8429,
+      "suffix_fp": 1486,
+      "suffix_tn": 36447,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_largest_reserve4",
+      "fast_labels_mean": 14.59375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.2426997499993604,
+      "incomplete_mean": 3.25,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5925,
+          "detected": 955,
+          "recall": 0.16118143459915613
+        },
+        "dos": {
+          "support": 1078,
+          "detected": 1,
+          "recall": 0.0009276437847866419
+        },
+        "injection": {
+          "support": 2034,
+          "detected": 45,
+          "recall": 0.022123893805309734
+        },
+        "ddos": {
+          "support": 22148,
+          "detected": 18049,
+          "recall": 0.8149268556980315
+        },
+        "password": {
+          "support": 8509,
+          "detected": 6495,
+          "recall": 0.7633094370666353
+        },
+        "xss": {
+          "support": 15074,
+          "detected": 9925,
+          "recall": 0.658418468886825
+        },
+        "backdoor": {
+          "support": 1084,
+          "detected": 1016,
+          "recall": 0.9372693726937269
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 11,
+          "recall": 0.6111111111111112
+        },
+        "mitm": {
+          "support": 28,
+          "detected": 4,
+          "recall": 0.14285714285714285
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        },
+        "10-49": {
+          "support": 103,
+          "detected": 59,
+          "recall": 0.5728155339805825
+        },
+        "200+": {
+          "support": 55724,
+          "detected": 36441,
+          "recall": 0.6539552078099203
+        },
+        "50-199": {
+          "support": 53,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8534326824290923,
+      "suffix_benign_fpr": 0.048928373711544036,
+      "suffix_attack_recall": 0.7391587870883599,
+      "scored_flows": 65536,
+      "suffix_tp": 20403,
+      "suffix_fn": 7200,
+      "suffix_fp": 1856,
+      "suffix_tn": 36077,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_size_stratified_reserve0",
+      "fast_labels_mean": 14.3125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.23044180312490425,
+      "incomplete_mean": 2.40625,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5927,
+          "detected": 1224,
+          "recall": 0.2065125695967606
+        },
+        "dos": {
+          "support": 1076,
+          "detected": 1,
+          "recall": 0.0009293680297397769
+        },
+        "injection": {
+          "support": 2033,
+          "detected": 35,
+          "recall": 0.01721593703885883
+        },
+        "ddos": {
+          "support": 22148,
+          "detected": 19647,
+          "recall": 0.8870778399855518
+        },
+        "password": {
+          "support": 8509,
+          "detected": 7883,
+          "recall": 0.9264308379363028
+        },
+        "xss": {
+          "support": 15082,
+          "detected": 10352,
+          "recall": 0.6863811165627901
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 965,
+          "recall": 0.8943466172381835
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 4,
+          "recall": 0.2222222222222222
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 12,
+          "recall": 0.3870967741935484
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 2,
+          "recall": 0.10526315789473684
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 59,
+          "recall": 0.5566037735849056
+        },
+        "200+": {
+          "support": 55723,
+          "detected": 40062,
+          "recall": 0.7189490874504244
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8073601778750359,
+      "suffix_benign_fpr": 0.11646851026810429,
+      "suffix_attack_recall": 0.7223127920878165,
+      "scored_flows": 65536,
+      "suffix_tp": 19938,
+      "suffix_fn": 7665,
+      "suffix_fp": 4418,
+      "suffix_tn": 33515,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_size_stratified_reserve0",
+      "fast_labels_mean": 14.28125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.23916345312522935,
+      "incomplete_mean": 2.4375,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5933,
+          "detected": 1053,
+          "recall": 0.1774818810045508
+        },
+        "dos": {
+          "support": 1076,
+          "detected": 1,
+          "recall": 0.0009293680297397769
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 41,
+          "recall": 0.020177165354330708
+        },
+        "ddos": {
+          "support": 22136,
+          "detected": 19838,
+          "recall": 0.8961872063606794
+        },
+        "password": {
+          "support": 8509,
+          "detected": 7155,
+          "recall": 0.8408743683159008
+        },
+        "xss": {
+          "support": 15083,
+          "detected": 9785,
+          "recall": 0.6487436186435059
+        },
+        "backdoor": {
+          "support": 1080,
+          "detected": 1001,
+          "recall": 0.9268518518518518
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 15,
+          "recall": 0.8333333333333334
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 9,
+          "recall": 0.2903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 66,
+          "recall": 0.6226415094339622
+        },
+        "200+": {
+          "support": 55718,
+          "detected": 38831,
+          "recall": 0.6969202053196454
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.833815657823901,
+      "suffix_benign_fpr": 0.028576701025492316,
+      "suffix_attack_recall": 0.6751802340325327,
+      "scored_flows": 65536,
+      "suffix_tp": 18637,
+      "suffix_fn": 8966,
+      "suffix_fp": 1084,
+      "suffix_tn": 36849,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "coverage_size_stratified_reserve4",
+      "fast_labels_mean": 14.6875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.22656280312560284,
+      "incomplete_mean": 3.125,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5936,
+          "detected": 1091,
+          "recall": 0.18379380053908356
+        },
+        "dos": {
+          "support": 1078,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2036,
+          "detected": 1,
+          "recall": 0.0004911591355599214
+        },
+        "ddos": {
+          "support": 22147,
+          "detected": 18318,
+          "recall": 0.827109766559805
+        },
+        "password": {
+          "support": 8512,
+          "detected": 6879,
+          "recall": 0.8081531954887218
+        },
+        "xss": {
+          "support": 15083,
+          "detected": 9573,
+          "recall": 0.6346880594046277
+        },
+        "backdoor": {
+          "support": 1076,
+          "detected": 27,
+          "recall": 0.02509293680297398
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 13,
+          "recall": 0.7222222222222222
+        },
+        "mitm": {
+          "support": 29,
+          "detected": 4,
+          "recall": 0.13793103448275862
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        },
+        "10-49": {
+          "support": 104,
+          "detected": 21,
+          "recall": 0.20192307692307693
+        },
+        "200+": {
+          "support": 55739,
+          "detected": 35884,
+          "recall": 0.6437862179084662
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.844116556170968,
+      "suffix_benign_fpr": 0.03970157909999209,
+      "suffix_attack_recall": 0.708944679926095,
+      "scored_flows": 65536,
+      "suffix_tp": 19569,
+      "suffix_fn": 8034,
+      "suffix_fp": 1506,
+      "suffix_tn": 36427,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "coverage_size_stratified_reserve4",
+      "fast_labels_mean": 14.53125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.22190169374994184,
+      "incomplete_mean": 3.1875,
+      "exploration_cost_mean": 4.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5937,
+          "detected": 836,
+          "recall": 0.14081185784066028
+        },
+        "dos": {
+          "support": 1079,
+          "detected": 1,
+          "recall": 0.0009267840593141798
+        },
+        "injection": {
+          "support": 2036,
+          "detected": 33,
+          "recall": 0.016208251473477406
+        },
+        "ddos": {
+          "support": 22141,
+          "detected": 18979,
+          "recall": 0.8571880222212186
+        },
+        "password": {
+          "support": 8513,
+          "detected": 7480,
+          "recall": 0.8786561729120169
+        },
+        "xss": {
+          "support": 15078,
+          "detected": 9839,
+          "recall": 0.6525401246849715
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 31,
+          "recall": 0.028730305838739572
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 8,
+          "recall": 0.4444444444444444
+        },
+        "mitm": {
+          "support": 28,
+          "detected": 6,
+          "recall": 0.21428571428571427
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        },
+        "10-49": {
+          "support": 103,
+          "detected": 24,
+          "recall": 0.23300970873786409
+        },
+        "200+": {
+          "support": 55734,
+          "detected": 37188,
+          "recall": 0.6672408224782
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8439962777290277,
+      "suffix_benign_fpr": 0.06928004639759576,
+      "suffix_attack_recall": 0.7436510524218382,
+      "scored_flows": 65536,
+      "suffix_tp": 20527,
+      "suffix_fn": 7076,
+      "suffix_fp": 2628,
+      "suffix_tn": 35305,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_adaptive_cost_aware",
+      "fast_labels_mean": 14.875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 3.53125,
+      "fast_lane_seconds_mean": 0.25375146874978327,
+      "incomplete_mean": 0.6875,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5925,
+          "detected": 1476,
+          "recall": 0.2491139240506329
+        },
+        "dos": {
+          "support": 1075,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2036,
+          "detected": 74,
+          "recall": 0.036345776031434185
+        },
+        "ddos": {
+          "support": 22125,
+          "detected": 18572,
+          "recall": 0.8394124293785311
+        },
+        "password": {
+          "support": 8500,
+          "detected": 7732,
+          "recall": 0.9096470588235294
+        },
+        "xss": {
+          "support": 15074,
+          "detected": 9993,
+          "recall": 0.6629295475653443
+        },
+        "backdoor": {
+          "support": 1076,
+          "detected": 48,
+          "recall": 0.04460966542750929
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 12,
+          "recall": 0.6666666666666666
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 12,
+          "recall": 0.3870967741935484
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 28,
+          "recall": 0.2641509433962264
+        },
+        "200+": {
+          "support": 55680,
+          "detected": 37890,
+          "recall": 0.6804956896551724
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8214200559168061,
+      "suffix_benign_fpr": 0.1038673450557562,
+      "suffix_attack_recall": 0.7371300220990472,
+      "scored_flows": 65536,
+      "suffix_tp": 20347,
+      "suffix_fn": 7256,
+      "suffix_fp": 3940,
+      "suffix_tn": 33993,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_adaptive_cost_aware",
+      "fast_labels_mean": 14.46875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 3.4375,
+      "fast_lane_seconds_mean": 0.22405900624971764,
+      "incomplete_mean": 0.84375,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5928,
+          "detected": 1224,
+          "recall": 0.20647773279352227
+        },
+        "dos": {
+          "support": 1074,
+          "detected": 1,
+          "recall": 0.000931098696461825
+        },
+        "injection": {
+          "support": 2030,
+          "detected": 70,
+          "recall": 0.034482758620689655
+        },
+        "ddos": {
+          "support": 22142,
+          "detected": 18551,
+          "recall": 0.8378195284978773
+        },
+        "password": {
+          "support": 8505,
+          "detected": 7417,
+          "recall": 0.8720752498530276
+        },
+        "xss": {
+          "support": 15072,
+          "detected": 11040,
+          "recall": 0.732484076433121
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 890,
+          "recall": 0.8263695450324977
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 2,
+          "recall": 0.1111111111111111
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 4,
+          "recall": 0.12903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 42,
+          "recall": 0.39622641509433965
+        },
+        "200+": {
+          "support": 55697,
+          "detected": 39156,
+          "recall": 0.7030181158769773
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8726758152795244,
+      "suffix_benign_fpr": 0.050668283552579546,
+      "suffix_attack_recall": 0.7819802195413542,
+      "scored_flows": 65536,
+      "suffix_tp": 21585,
+      "suffix_fn": 6018,
+      "suffix_fp": 1922,
+      "suffix_tn": 36011,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_adaptive_legacy",
+      "fast_labels_mean": 15.125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 4.875,
+      "fast_lane_seconds_mean": 0.45843610937538415,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5929,
+          "detected": 1476,
+          "recall": 0.24894585933546973
+        },
+        "dos": {
+          "support": 1078,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2030,
+          "detected": 16,
+          "recall": 0.007881773399014778
+        },
+        "ddos": {
+          "support": 22128,
+          "detected": 18879,
+          "recall": 0.8531724511930586
+        },
+        "password": {
+          "support": 8511,
+          "detected": 7781,
+          "recall": 0.9142286452825755
+        },
+        "xss": {
+          "support": 15076,
+          "detected": 10904,
+          "recall": 0.7232687715574423
+        },
+        "backdoor": {
+          "support": 1078,
+          "detected": 933,
+          "recall": 0.865491651205937
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 14,
+          "recall": 0.7777777777777778
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 4,
+          "recall": 0.12903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 56,
+          "recall": 0.5283018867924528
+        },
+        "200+": {
+          "support": 55699,
+          "detected": 39950,
+          "recall": 0.7172480654948922
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8454613187732218,
+      "suffix_benign_fpr": 0.05820789286373342,
+      "suffix_attack_recall": 0.7335434554215121,
+      "scored_flows": 65536,
+      "suffix_tp": 20248,
+      "suffix_fn": 7355,
+      "suffix_fp": 2208,
+      "suffix_tn": 35725,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_adaptive_legacy",
+      "fast_labels_mean": 14.6875,
+      "fast_cost_mean": 16.0,
+      "k_mean": 5.21875,
+      "fast_lane_seconds_mean": 0.26617976874990745,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5933,
+          "detected": 1408,
+          "recall": 0.23731670318557221
+        },
+        "dos": {
+          "support": 1074,
+          "detected": 1,
+          "recall": 0.000931098696461825
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 70,
+          "recall": 0.0344488188976378
+        },
+        "ddos": {
+          "support": 22134,
+          "detected": 19153,
+          "recall": 0.865320321677058
+        },
+        "password": {
+          "support": 8506,
+          "detected": 6739,
+          "recall": 0.792264284034799
+        },
+        "xss": {
+          "support": 15073,
+          "detected": 9022,
+          "recall": 0.5985537053008692
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 18,
+          "recall": 0.016713091922005572
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 14,
+          "recall": 0.7777777777777778
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 6,
+          "recall": 0.1935483870967742
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 23,
+          "recall": 0.2169811320754717
+        },
+        "200+": {
+          "support": 55698,
+          "detected": 36407,
+          "recall": 0.6536500412941219
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8502828084563974,
+      "suffix_benign_fpr": 0.038884348720111775,
+      "suffix_attack_recall": 0.7206825345071188,
+      "scored_flows": 65536,
+      "suffix_tp": 19893,
+      "suffix_fn": 7710,
+      "suffix_fp": 1475,
+      "suffix_tn": 36458,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "k_fixed8",
+      "fast_labels_mean": 14.03125,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.2520773406247372,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5925,
+          "detected": 1241,
+          "recall": 0.20945147679324894
+        },
+        "dos": {
+          "support": 1074,
+          "detected": 1,
+          "recall": 0.000931098696461825
+        },
+        "injection": {
+          "support": 2027,
+          "detected": 79,
+          "recall": 0.038973852984706465
+        },
+        "ddos": {
+          "support": 22154,
+          "detected": 18864,
+          "recall": 0.8514940868466191
+        },
+        "password": {
+          "support": 8508,
+          "detected": 7262,
+          "recall": 0.8535496003761166
+        },
+        "xss": {
+          "support": 15063,
+          "detected": 9252,
+          "recall": 0.6142202748456482
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 110,
+          "recall": 0.10194624652455977
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 7,
+          "recall": 0.3888888888888889
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 9,
+          "recall": 0.2903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 49,
+          "recall": 0.46226415094339623
+        },
+        "200+": {
+          "support": 55699,
+          "detected": 36772,
+          "recall": 0.6601913858417566
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 3,
+          "recall": 0.05454545454545454
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8718288210298335,
+      "suffix_benign_fpr": 0.041283315319115284,
+      "suffix_attack_recall": 0.7686845632721081,
+      "scored_flows": 65536,
+      "suffix_tp": 21218,
+      "suffix_fn": 6385,
+      "suffix_fp": 1566,
+      "suffix_tn": 36367,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "k_fixed8",
+      "fast_labels_mean": 14.4375,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.24486622499944133,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5928,
+          "detected": 1229,
+          "recall": 0.20732118758434548
+        },
+        "dos": {
+          "support": 1076,
+          "detected": 1,
+          "recall": 0.0009293680297397769
+        },
+        "injection": {
+          "support": 2033,
+          "detected": 36,
+          "recall": 0.017707820954254796
+        },
+        "ddos": {
+          "support": 22138,
+          "detected": 19259,
+          "recall": 0.8699521185292257
+        },
+        "password": {
+          "support": 8505,
+          "detected": 8094,
+          "recall": 0.9516754850088184
+        },
+        "xss": {
+          "support": 15070,
+          "detected": 10801,
+          "recall": 0.7167219641672197
+        },
+        "backdoor": {
+          "support": 1080,
+          "detected": 1007,
+          "recall": 0.9324074074074075
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 14,
+          "recall": 0.7777777777777778
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 6,
+          "recall": 0.1935483870967742
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 62,
+          "recall": 0.5849056603773585
+        },
+        "200+": {
+          "support": 55700,
+          "detected": 40384,
+          "recall": 0.7250269299820467
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7761350723481746,
+      "suffix_benign_fpr": 0.06630110985158041,
+      "suffix_attack_recall": 0.6031953048581676,
+      "scored_flows": 65536,
+      "suffix_tp": 16650,
+      "suffix_fn": 10953,
+      "suffix_fp": 2515,
+      "suffix_tn": 35418,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_cluster_stratified_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.4042969062497832,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 805,
+          "recall": 0.13570465273095078
+        },
+        "dos": {
+          "support": 1080,
+          "detected": 1,
+          "recall": 0.000925925925925926
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 176,
+          "recall": 0.08661417322834646
+        },
+        "ddos": {
+          "support": 22116,
+          "detected": 18402,
+          "recall": 0.832067281606077
+        },
+        "password": {
+          "support": 8504,
+          "detected": 5951,
+          "recall": 0.6997883349012229
+        },
+        "xss": {
+          "support": 15068,
+          "detected": 8012,
+          "recall": 0.5317228563843908
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 45,
+          "recall": 0.04170528266913809
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 15,
+          "recall": 0.8333333333333334
+        },
+        "mitm": {
+          "support": 25,
+          "detected": 7,
+          "recall": 0.28
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 2,
+          "recall": 0.1111111111111111
+        },
+        "10-49": {
+          "support": 101,
+          "detected": 66,
+          "recall": 0.6534653465346535
+        },
+        "200+": {
+          "support": 55681,
+          "detected": 33346,
+          "recall": 0.5988757385822812
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7776481153242241,
+      "suffix_benign_fpr": 0.06732923839401049,
+      "suffix_attack_recall": 0.6072166068905553,
+      "scored_flows": 65536,
+      "suffix_tp": 16761,
+      "suffix_fn": 10842,
+      "suffix_fp": 2554,
+      "suffix_tn": 35379,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_cluster_stratified_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.21108533437529786,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 790,
+          "recall": 0.13317599460552934
+        },
+        "dos": {
+          "support": 1080,
+          "detected": 1,
+          "recall": 0.000925925925925926
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 73,
+          "recall": 0.0359251968503937
+        },
+        "ddos": {
+          "support": 22116,
+          "detected": 18888,
+          "recall": 0.8540423223005968
+        },
+        "password": {
+          "support": 8504,
+          "detected": 5874,
+          "recall": 0.690733772342427
+        },
+        "xss": {
+          "support": 15068,
+          "detected": 8062,
+          "recall": 0.535041146801168
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 1011,
+          "recall": 0.9369786839666358
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 15,
+          "recall": 0.8333333333333334
+        },
+        "mitm": {
+          "support": 25,
+          "detected": 6,
+          "recall": 0.24
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 1,
+          "recall": 0.05555555555555555
+        },
+        "10-49": {
+          "support": 101,
+          "detected": 63,
+          "recall": 0.6237623762376238
+        },
+        "200+": {
+          "support": 55681,
+          "detected": 34656,
+          "recall": 0.6224026148955658
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7646632557548623,
+      "suffix_benign_fpr": 0.03348008330477421,
+      "suffix_attack_recall": 0.5476578632757308,
+      "scored_flows": 65536,
+      "suffix_tp": 15117,
+      "suffix_fn": 12486,
+      "suffix_fp": 1270,
+      "suffix_tn": 36663,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_cluster_stratified_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.22272649687465673,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 41,
+          "recall": 0.006911665542818611
+        },
+        "dos": {
+          "support": 1080,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos": {
+          "support": 22116,
+          "detected": 15194,
+          "recall": 0.6870139265689998
+        },
+        "password": {
+          "support": 8504,
+          "detected": 6379,
+          "recall": 0.7501175917215428
+        },
+        "xss": {
+          "support": 15068,
+          "detected": 8936,
+          "recall": 0.5930448632864348
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 496,
+          "recall": 0.45968489341983315
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 15,
+          "recall": 0.8333333333333334
+        },
+        "mitm": {
+          "support": 25,
+          "detected": 7,
+          "recall": 0.28
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "10-49": {
+          "support": 101,
+          "detected": 67,
+          "recall": 0.6633663366336634
+        },
+        "200+": {
+          "support": 55681,
+          "detected": 31001,
+          "recall": 0.556760834036745
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7514973404726735,
+      "suffix_benign_fpr": 0.026942240265731686,
+      "suffix_attack_recall": 0.5173713002209904,
+      "scored_flows": 65536,
+      "suffix_tp": 14281,
+      "suffix_fn": 13322,
+      "suffix_fp": 1022,
+      "suffix_tn": 36911,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_cluster_stratified_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.21941766562497378,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 40,
+          "recall": 0.006743088334457181
+        },
+        "dos": {
+          "support": 1080,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2032,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos": {
+          "support": 22116,
+          "detected": 14287,
+          "recall": 0.6460028938325194
+        },
+        "password": {
+          "support": 8504,
+          "detected": 5590,
+          "recall": 0.6573377234242709
+        },
+        "xss": {
+          "support": 15068,
+          "detected": 8880,
+          "recall": 0.5893283780196443
+        },
+        "backdoor": {
+          "support": 1079,
+          "detected": 989,
+          "recall": 0.9165894346617238
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 15,
+          "recall": 0.8333333333333334
+        },
+        "mitm": {
+          "support": 25,
+          "detected": 7,
+          "recall": 0.28
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 18,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "10-49": {
+          "support": 101,
+          "detected": 66,
+          "recall": 0.6534653465346535
+        },
+        "200+": {
+          "support": 55681,
+          "detected": 29742,
+          "recall": 0.5341498895493975
+        },
+        "50-199": {
+          "support": 54,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8160788729207354,
+      "suffix_benign_fpr": 0.0247014472886405,
+      "suffix_attack_recall": 0.6357280005796472,
+      "scored_flows": 65536,
+      "suffix_tp": 17548,
+      "suffix_fn": 10055,
+      "suffix_fp": 937,
+      "suffix_tn": 36996,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_uniform_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.10785562499995649,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 756,
+          "recall": 0.12744436952124072
+        },
+        "dos": {
+          "support": 1082,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2035,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos": {
+          "support": 22097,
+          "detected": 18363,
+          "recall": 0.831017785219713
+        },
+        "password": {
+          "support": 8504,
+          "detected": 7338,
+          "recall": 0.8628880526810913
+        },
+        "xss": {
+          "support": 15060,
+          "detected": 8623,
+          "recall": 0.5725763612217796
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 71,
+          "recall": 0.06592386258124419
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 2,
+          "recall": 0.1111111111111111
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 8,
+          "recall": 0.25806451612903225
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 53,
+          "recall": 0.5
+        },
+        "200+": {
+          "support": 55656,
+          "detected": 35107,
+          "recall": 0.6307855397441426
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.8260553951596188,
+      "suffix_benign_fpr": 0.023857854638441464,
+      "suffix_attack_recall": 0.654385392892077,
+      "scored_flows": 65536,
+      "suffix_tp": 18063,
+      "suffix_fn": 9540,
+      "suffix_fp": 905,
+      "suffix_tn": 37028,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_uniform_delay0",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.17847295000012764,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 781,
+          "recall": 0.13165879973027647
+        },
+        "dos": {
+          "support": 1082,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2035,
+          "detected": 5,
+          "recall": 0.002457002457002457
+        },
+        "ddos": {
+          "support": 22097,
+          "detected": 18634,
+          "recall": 0.8432818934697017
+        },
+        "password": {
+          "support": 8504,
+          "detected": 7014,
+          "recall": 0.8247883349012229
+        },
+        "xss": {
+          "support": 15060,
+          "detected": 9875,
+          "recall": 0.6557104913678619
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 477,
+          "recall": 0.4428969359331476
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 10,
+          "recall": 0.5555555555555556
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 4,
+          "recall": 0.12903225806451613
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 58,
+          "recall": 0.5471698113207547
+        },
+        "200+": {
+          "support": 55656,
+          "detected": 36741,
+          "recall": 0.6601444588184562
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7691901703416358,
+      "suffix_benign_fpr": 0.02095800490338228,
+      "suffix_attack_recall": 0.5433467376734413,
+      "scored_flows": 65536,
+      "suffix_tp": 14998,
+      "suffix_fn": 12605,
+      "suffix_fp": 795,
+      "suffix_tn": 37138,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 91,
+      "condition": "timing_uniform_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.10071766250007386,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 41,
+          "recall": 0.006911665542818611
+        },
+        "dos": {
+          "support": 1082,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2035,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos": {
+          "support": 22097,
+          "detected": 13771,
+          "recall": 0.6232067701497941
+        },
+        "password": {
+          "support": 8504,
+          "detected": 7622,
+          "recall": 0.8962841015992474
+        },
+        "xss": {
+          "support": 15060,
+          "detected": 8745,
+          "recall": 0.5806772908366534
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 1,
+          "recall": 0.0009285051067780873
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 13,
+          "recall": 0.7222222222222222
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 5,
+          "recall": 0.16129032258064516
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 1,
+          "recall": 0.05263157894736842
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 17,
+          "recall": 0.16037735849056603
+        },
+        "200+": {
+          "support": 55656,
+          "detected": 30180,
+          "recall": 0.5422595946528677
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    },
+    {
+      "suffix_macro_f1": 0.7642238189765937,
+      "suffix_benign_fpr": 0.023673318746210422,
+      "suffix_attack_recall": 0.5370430750280767,
+      "scored_flows": 65536,
+      "suffix_tp": 14824,
+      "suffix_fn": 12779,
+      "suffix_fp": 898,
+      "suffix_tn": 37035,
+      "dataset": "nf-ton-iot-v3",
+      "stream_seed": 3001,
+      "model_seed": 92,
+      "condition": "timing_uniform_delay5",
+      "fast_labels_mean": 16.0,
+      "fast_cost_mean": 16.0,
+      "k_mean": 8.0,
+      "fast_lane_seconds_mean": 0.15992614062542998,
+      "incomplete_mean": 0.0,
+      "exploration_cost_mean": 0.0,
+      "family_counts": {
+        "scanning": {
+          "support": 5932,
+          "detected": 43,
+          "recall": 0.00724881995954147
+        },
+        "dos": {
+          "support": 1082,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "injection": {
+          "support": 2035,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "ddos": {
+          "support": 22097,
+          "detected": 13484,
+          "recall": 0.6102185817079242
+        },
+        "password": {
+          "support": 8504,
+          "detected": 7589,
+          "recall": 0.8924035747883349
+        },
+        "xss": {
+          "support": 15060,
+          "detected": 8794,
+          "recall": 0.5839309428950863
+        },
+        "backdoor": {
+          "support": 1077,
+          "detected": 42,
+          "recall": 0.03899721448467967
+        },
+        "ransomware": {
+          "support": 18,
+          "detected": 14,
+          "recall": 0.7777777777777778
+        },
+        "mitm": {
+          "support": 31,
+          "detected": 6,
+          "recall": 0.1935483870967742
+        }
+      },
+      "volume_counts": {
+        "1-9": {
+          "support": 19,
+          "detected": 0,
+          "recall": 0.0
+        },
+        "10-49": {
+          "support": 106,
+          "detected": 62,
+          "recall": 0.5849056603773585
+        },
+        "200+": {
+          "support": 55656,
+          "detected": 29910,
+          "recall": 0.5374083656748598
+        },
+        "50-199": {
+          "support": 55,
+          "detected": 0,
+          "recall": 0.0
+        }
+      }
+    }
+  ],
+  "contrasts": [
+    {
+      "left": "timing_uniform_delay0",
+      "right": "timing_uniform_delay5",
+      "metric": "suffix_macro_f1",
+      "effect_pp": 11.78183864003019,
+      "stream_min_pp": 5.436013938106232,
+      "stream_max_pp": 18.127663341954147,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 18.127663341954147,
+        "nf-ton-iot-v3": 5.436013938106232
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 5.436013938106232,
+        "nf-ton-iot-v3": 18.127663341954147
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "timing_uniform_delay0",
+      "right": "timing_uniform_delay5",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 0.18051079412627752,
+      "stream_min_pp": 0.1646226743780921,
+      "stream_max_pp": 0.19639891387446295,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 0.1646226743780921,
+        "nf-ton-iot-v3": 0.19639891387446295
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 0.19639891387446295,
+        "nf-ton-iot-v3": 0.1646226743780921
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "timing_uniform_delay0",
+      "right": "timing_uniform_delay5",
+      "metric": "suffix_attack_recall",
+      "effect_pp": 17.04830348875835,
+      "stream_min_pp": 10.486179038510308,
+      "stream_max_pp": 23.610427939006392,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 23.610427939006392,
+        "nf-ton-iot-v3": 10.486179038510308
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 10.486179038510308,
+        "nf-ton-iot-v3": 23.610427939006392
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "timing_cluster_stratified_delay0",
+      "right": "timing_cluster_stratified_delay5",
+      "metric": "suffix_macro_f1",
+      "effect_pp": 4.146716858865538,
+      "stream_min_pp": 1.8811295722431454,
+      "stream_max_pp": 6.412304145487932,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 6.412304145487932,
+        "nf-ton-iot-v3": 1.8811295722431454
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 1.8811295722431454,
+        "nf-ton-iot-v3": 6.412304145487932
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "timing_cluster_stratified_delay0",
+      "right": "timing_cluster_stratified_delay5",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 1.8280230682742407,
+      "stream_min_pp": -0.004355097205769633,
+      "stream_max_pp": 3.660401233754251,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -0.004355097205769633,
+        "nf-ton-iot-v3": 3.660401233754251
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 3.660401233754251,
+        "nf-ton-iot-v3": -0.004355097205769633
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "timing_cluster_stratified_delay0",
+      "right": "timing_cluster_stratified_delay5",
+      "metric": "suffix_attack_recall",
+      "effect_pp": 7.093127486427932,
+      "stream_min_pp": 6.91711756025578,
+      "stream_max_pp": 7.2691374126000845,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 6.91711756025578,
+        "nf-ton-iot-v3": 7.2691374126000845
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 7.2691374126000845,
+        "nf-ton-iot-v3": 6.91711756025578
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve0",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_macro_f1",
+      "effect_pp": -4.418234771636223,
+      "stream_min_pp": -5.770531084167313,
+      "stream_max_pp": -3.065938459105133,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -5.770531084167313,
+        "nf-ton-iot-v3": -3.065938459105133
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -3.065938459105133,
+        "nf-ton-iot-v3": -5.770531084167313
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve0",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 2.745234714244627,
+      "stream_min_pp": 1.2290084314681904,
+      "stream_max_pp": 4.2614609970210635,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 1.2290084314681904,
+        "nf-ton-iot-v3": 4.2614609970210635
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 4.2614609970210635,
+        "nf-ton-iot-v3": 1.2290084314681904
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve0",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_attack_recall",
+      "effect_pp": -4.315809017707842,
+      "stream_min_pp": -7.236842105263158,
+      "stream_max_pp": -1.3947759301525255,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -7.236842105263158,
+        "nf-ton-iot-v3": -1.3947759301525255
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -1.3947759301525255,
+        "nf-ton-iot-v3": -7.236842105263158
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_largest_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_macro_f1",
+      "effect_pp": -2.5212630128290754,
+      "stream_min_pp": -3.2467654560116466,
+      "stream_max_pp": -1.795760569646504,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -3.2467654560116466,
+        "nf-ton-iot-v3": -1.795760569646504
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -1.795760569646504,
+        "nf-ton-iot-v3": -3.2467654560116466
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_largest_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 0.16448428210297988,
+      "stream_min_pp": -0.6306180753954428,
+      "stream_max_pp": 0.9595866396014026,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -0.6306180753954428,
+        "nf-ton-iot-v3": 0.9595866396014026
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 0.9595866396014026,
+        "nf-ton-iot-v3": -0.6306180753954428
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_largest_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_attack_recall",
+      "effect_pp": -4.936901449240808,
+      "stream_min_pp": -7.279881947860306,
+      "stream_max_pp": -2.593920950621309,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -7.279881947860306,
+        "nf-ton-iot-v3": -2.593920950621309
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -2.593920950621309,
+        "nf-ton-iot-v3": -7.279881947860306
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_macro_f1",
+      "effect_pp": -0.7568656187997348,
+      "stream_min_pp": -2.208970774568092,
+      "stream_max_pp": 0.6952395369686226,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 0.6952395369686226,
+        "nf-ton-iot-v3": -2.208970774568092
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -2.208970774568092,
+        "nf-ton-iot-v3": 0.6952395369686226
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": -0.5959942661593631,
+      "stream_min_pp": -0.5975193366315936,
+      "stream_max_pp": -0.5944691956871326,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -0.5975193366315936,
+        "nf-ton-iot-v3": -0.5944691956871326
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -0.5944691956871326,
+        "nf-ton-iot-v3": -0.5975193366315936
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "coverage_size_stratified_reserve4",
+      "right": "coverage_largest_reserve0",
+      "metric": "suffix_attack_recall",
+      "effect_pp": -2.9169621213388868,
+      "stream_min_pp": -5.262109191029962,
+      "stream_max_pp": -0.5718150516478115,
+      "positive_streams": 0,
+      "negative_streams": 2,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -0.5718150516478115,
+        "nf-ton-iot-v3": -5.262109191029962
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -5.262109191029962,
+        "nf-ton-iot-v3": -0.5718150516478115
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_legacy",
+      "right": "k_fixed8",
+      "metric": "suffix_macro_f1",
+      "effect_pp": 1.3011786728760273,
+      "stream_min_pp": -0.1987247716742302,
+      "stream_max_pp": 2.8010821174262848,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 2.8010821174262848,
+        "nf-ton-iot-v3": -0.1987247716742302
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -0.1987247716742302,
+        "nf-ton-iot-v3": 2.8010821174262848
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_legacy",
+      "right": "k_fixed8",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 0.7717160147786911,
+      "stream_min_pp": 0.10800641070308692,
+      "stream_max_pp": 1.4354256188542953,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 0.10800641070308692,
+        "nf-ton-iot-v3": 1.4354256188542953
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 1.4354256188542953,
+        "nf-ton-iot-v3": 0.10800641070308692
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_legacy",
+      "right": "k_fixed8",
+      "metric": "suffix_attack_recall",
+      "effect_pp": 3.3807958855673754,
+      "stream_min_pp": 1.3078288591819696,
+      "stream_max_pp": 5.453762911952781,
+      "positive_streams": 2,
+      "negative_streams": 0,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 5.453762911952781,
+        "nf-ton-iot-v3": 1.3078288591819696
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 1.3078288591819696,
+        "nf-ton-iot-v3": 5.453762911952781
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_cost_aware",
+      "right": "k_fixed8",
+      "metric": "suffix_macro_f1",
+      "effect_pp": -0.22549857141881402,
+      "stream_min_pp": -2.8347647920198504,
+      "stream_max_pp": 2.3837676491822224,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 2.3837676491822224,
+        "nf-ton-iot-v3": -2.8347647920198504
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -2.8347647920198504,
+        "nf-ton-iot-v3": 2.3837676491822224
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_cost_aware",
+      "right": "k_fixed8",
+      "metric": "suffix_benign_fpr",
+      "effect_pp": 2.0309596336842493,
+      "stream_min_pp": -0.5870671033377465,
+      "stream_max_pp": 4.648986370706245,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": -0.5870671033377465,
+        "nf-ton-iot-v3": 4.648986370706245
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": 4.648986370706245,
+        "nf-ton-iot-v3": -0.5870671033377465
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    },
+    {
+      "left": "k_adaptive_cost_aware",
+      "right": "k_fixed8",
+      "metric": "suffix_attack_recall",
+      "effect_pp": 1.1103617156393462,
+      "stream_min_pp": -0.4293011629170784,
+      "stream_max_pp": 2.650024594195771,
+      "positive_streams": 1,
+      "negative_streams": 1,
+      "n_streams": 2,
+      "n_sources": 2,
+      "model_pairs_per_stream": [
+        2
+      ],
+      "by_source_pp": {
+        "nf-cse-cic-ids2018-v3": 2.650024594195771,
+        "nf-ton-iot-v3": -0.4293011629170784
+      },
+      "leave_one_source_out_pp": {
+        "nf-cse-cic-ids2018-v3": -0.4293011629170784,
+        "nf-ton-iot-v3": 2.650024594195771
+      },
+      "inference_scope": "descriptive on these captures; streams/models are not independent deployments"
+    }
+  ],
+  "warning": "No analyst measurement, untouched capture or generalization inference. Full-window family counts and suffix scores have different denominators."
+}

@@ -350,6 +350,13 @@ class BaselineConfig:
     # model threshold cost fast_lane_high_cost units).
     fast_lane_cost_model: str = "uniform"
     fast_lane_high_cost: int = 2
+    # Explicit post-review pilots. Defaults retain the historical lane.
+    fast_lane_scheduler: str = "largest"
+    fast_lane_exploration_cost: int = 0
+    fast_lane_cost_aware_k: bool = False
+    # fixed_schedule is a feature-only acquisition experiment, not adaptive purity.
+    fast_lane_fixed_selector: str = "uniform"
+    fast_lane_training_delay: int = 0
     ssf_label_budget: int = 256
     ssf_new_sample_weight: float = 3.0
     ssf_lwf_lambda: float = 0.5

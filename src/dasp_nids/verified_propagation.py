@@ -14,8 +14,8 @@ query and enforces the budget; no other label of the window is reachable.
   the whole cluster only when the one-sided Clopper-Pearson lower bound on
   its attack fraction is at least ``1 - epsilon`` (level ``delta``); a
   cluster with mixed labels is split and its children are verified with
-  fresh draws. A cluster passing the test holds at most an ``epsilon``
-  benign fraction with probability at least ``1 - delta``.
+  fresh draws. A cluster with benign share above ``epsilon`` passes this
+  individual test with probability at most ``delta`` under its assumptions.
 * ``representative_propagation``: one label per cluster, nearest to the
   centroid, spread without a purity test (the pilot "alarm-then-verify").
 * ``uniform_knn_propagation``: uniform fast labels; each candidate takes the
@@ -79,8 +79,13 @@ class LabelOracle:
         self.spent += cost
         return self._labels[indices].astype(np.int64)
 
-    def try_query(self, index: int) -> int | None:
+    def try_query(self, index: int, *, reserve: int = 0) -> int | None:
         """Return a single verdict, or None if it cannot be paid for."""
+        cost = 0 if index in self._seen else (1 if self._costs is None else int(self._costs[index]))
+        if reserve < 0:
+            raise ValueError("reserve must be nonnegative")
+        if cost > self.remaining - reserve:
+            return None
         try:
             return int(self.query(index)[0])
         except LabelBudgetExceeded:
@@ -121,7 +126,8 @@ def verification_costs(subtypes: np.ndarray | None, attack_score: np.ndarray | N
 
 
 def select_adaptive_k(z: np.ndarray, budget: int, labels_per_test: int = 4,
-                      min_cluster: int = 10, seed: int = 0) -> int:
+                      min_cluster: int = 10, seed: int = 0,
+                      max_query_cost: int = 1) -> int:
     """Choose initial cluster count K_t without labels via budget-bounded Kneedle elbow.
 
     Feasibility requires K_t + (r - 1) <= k so even the last screened cluster
@@ -129,8 +135,11 @@ def select_adaptive_k(z: np.ndarray, budget: int, labels_per_test: int = 4,
     Within [2, K_max], Kneedle picks the elbow of k-means inertia on a <=512-flow
     subsample of z.
     """
+    if max_query_cost < 1:
+        raise ValueError("max_query_cost must be positive")
     n = len(z)
-    k_max = min(16, max(1, int(budget) - int(labels_per_test) + 1), max(1, n // max(2 * int(min_cluster), 1)))
+    capacity = int(budget) // int(max_query_cost)
+    k_max = min(16, max(1, capacity - int(labels_per_test) + 1), max(1, n // max(2 * int(min_cluster), 1)))
     if k_max <= 2:
         return max(1, k_max)
     rng = np.random.default_rng(seed)
@@ -355,6 +364,33 @@ def feature_space(x: np.ndarray, space: str = "log") -> np.ndarray:
     raise ValueError(f"unknown cluster space {space}")
 
 
+def fixed_query_schedule(x: np.ndarray, budget: int, seed: int,
+                         selector: str = "uniform", clusters: int = 8) -> np.ndarray:
+    """Label- and model-blind ordered acquisition IDs for timing-only controls.
+
+    Inputs must contain only the already available prefix. Cluster-stratified
+    acquisition cycles through feature clusters, taking uniform draws within each.
+    This intentionally has no label-dependent stopping or model-benign filter.
+    """
+    rng = np.random.default_rng(seed)
+    count = min(max(0, int(budget)), len(x))
+    if selector == "uniform":
+        return rng.choice(len(x), count, replace=False).astype(np.int64)
+    if selector != "cluster_stratified":
+        raise ValueError(f"unknown fixed selector {selector!r}")
+    if not count:
+        return np.empty(0, dtype=np.int64)
+    groups = _partition(feature_space(x, "log"), min(clusters, len(x)), seed, "kmeans")
+    pools = [list(rng.permutation(np.flatnonzero(groups == c))) for c in np.unique(groups)]
+    order = rng.permutation(len(pools))
+    selected = []
+    while len(selected) < count:
+        for i in order:
+            if pools[i] and len(selected) < count:
+                selected.append(pools[i].pop())
+    return np.asarray(selected, dtype=np.int64)
+
+
 def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: LabelOracle,
                                 rng: np.random.Generator, *, initial_clusters: int = 8,
                                 labels_per_test: int = 4, epsilon: float = 0.3,
@@ -364,7 +400,9 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
                                 screen: str = "uniform", split_rule: str = "kmeans",
                                 attack_score: np.ndarray | None = None,
                                 acceptance: str = "all",
-                                k_rule: str = "fixed") -> Verification:
+                                k_rule: str = "fixed", scheduler: str = "largest",
+                                exploration_cost: int = 0,
+                                max_query_cost: int = 1) -> Verification:
     """Screen clusters of ``candidates`` with one random label, confirm attack ones, spread certified attacks.
 
     Each cluster draws members uniformly at random without replacement, one
@@ -403,6 +441,11 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
     """
     if acceptance not in ("all", "majority"):
         raise ValueError(f"unknown acceptance rule {acceptance}")
+    if scheduler not in {"largest", "size_stratified"}:
+        raise ValueError(f"unknown scheduler {scheduler!r}")
+    if not 0 <= exploration_cost < oracle.budget:
+        raise ValueError("exploration_cost must be in [0, budget)")
+    reserve = min(int(exploration_cost), oracle.remaining)
     if clopper_pearson_lower(labels_per_test, labels_per_test, delta) < 1 - epsilon:
         raise ValueError("labels_per_test all-attack draws cannot reach 1 - epsilon at level delta")
     if screen not in ("uniform", "suspicion") or split_rule not in ("kmeans", "guided"):
@@ -438,17 +481,31 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
     if len(candidates) >= min_cluster:
         if k_rule == "adaptive":
             chosen_k = select_adaptive_k(
-                z[candidates], oracle.budget, labels_per_test=need,
-                min_cluster=min_cluster, seed=int(rng.integers(2**31)))
+                z[candidates], oracle.remaining - reserve, labels_per_test=need,
+                min_cluster=min_cluster, seed=int(rng.integers(2**31)),
+                max_query_cost=max_query_cost)
         assignment = _partition(z[candidates], chosen_k, int(rng.integers(2**31)), clusterer)
         queue = [{"members": candidates[assignment == c], "drawn": [], "labels": []}
                  for c in np.unique(assignment)]
+    # Exploration ranks feature-cluster size only. It never uses true subtype.
+    exploration_order = []
+    if reserve:
+        for cluster in sorted(queue, key=lambda c: len(c["members"])):
+            exploration_order.extend(rng.permutation(cluster["members"]).tolist())
     certified, tests = [], []
-    while queue and oracle.remaining > 0:
+    stratum_turn = 0
+    while queue and oracle.remaining > reserve:
         if max_certified and len(certified) >= max_certified:
             break  # volume-matched control: stop once max_certified clusters are raised
         confirming = [c for c in queue if c["labels"]]
-        cluster = max(confirming or queue, key=lambda c: len(c["members"]))
+        if confirming or scheduler == "largest":
+            cluster = max(confirming or queue, key=lambda c: len(c["members"]))
+        else:
+            small = [c for c in queue if len(c["members"]) < 50]
+            large = [c for c in queue if len(c["members"]) >= 50]
+            pool = (small if stratum_turn % 2 == 0 else large) or queue
+            cluster = max(pool, key=lambda c: len(c["members"]))
+            stratum_turn += 1
         undrawn = np.setdiff1d(cluster["members"], cluster["drawn"])
         if len(cluster["members"]) < min_cluster or not len(undrawn):
             close(cluster, "small")
@@ -457,7 +514,7 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
             draw = int(undrawn[np.argmax(np.asarray(attack_score)[undrawn])])
         else:
             draw = int(rng.choice(undrawn))
-        label = oracle.try_query(draw)
+        label = oracle.try_query(draw, reserve=reserve)
         if label is None:
             # Leave this test incomplete. Redrawing from affordable members
             # would make the certification sample depend on verification cost.
@@ -487,6 +544,17 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
             certified.append(cluster["members"])
     for cluster in list(queue):
         close(cluster, "open")
+    exploration_spent, exploration_queries = 0, 0
+    for draw in exploration_order:
+        if exploration_spent >= reserve:
+            break
+        if draw in oracle._seen:
+            continue
+        before = oracle.spent
+        answer = oracle.try_query(int(draw), reserve=max(0, oracle.remaining - (reserve - exploration_spent)))
+        if answer is not None:
+            exploration_queries += 1
+            exploration_spent += oracle.spent - before
     queried = np.asarray(oracle.queried, dtype=np.int64)
     queried_attacks = queried[oracle.query(queried) == 1] if len(queried) else queried
     alarms = np.unique(np.concatenate([*certified, queried_attacks])) if certified or len(queried_attacks) else np.empty(0, np.int64)
@@ -496,6 +564,9 @@ def purity_verified_propagation(x: np.ndarray, candidates: np.ndarray, oracle: L
                         diagnostics={"tests": tests, "certified_clusters": len(certified),
                                      "propagated": int(sum(map(len, certified))),
                                      "initial_clusters_used": int(chosen_k),
+                                     "exploration_spent": exploration_spent,
+                                     "exploration_queries": exploration_queries,
+                                     "scheduler": scheduler,
                                      "records": records},
                         groups=list(certified))
 

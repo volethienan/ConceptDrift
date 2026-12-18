@@ -1,0 +1,6 @@
+# Keep the Linux launcher usable after checkout on Windows.
+tools/run_jtit_closure_server.sh text eol=lf
+# Preserve whitespace in copied upstream JTIT class/font/package sources.
+paper/jtit/closure_revision/source/*.cls whitespace=-blank-at-eol
+paper/jtit/closure_revision/source/*.sty whitespace=-blank-at-eol
+paper/jtit/closure_revision/source/*.fd whitespace=-blank-at-eol

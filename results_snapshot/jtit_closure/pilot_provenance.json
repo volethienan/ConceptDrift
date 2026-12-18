@@ -1,0 +1,62 @@
+{
+  "status": "development_pilot_not_confirmation",
+  "sources": {
+    "src/dasp_nids/__init__.py": "106de4c994eab78c32b41fa2bf61f7b838ae206ed066b2f2462a95661b5d700c",
+    "src/dasp_nids/analysis.py": "38d150e718d525eeadb8edc2dbe0a83e93c421bc17676b6e8cd459e5c4d9e75f",
+    "src/dasp_nids/baselines.py": "cde2cf88a47da52a819bee3ee8cca79365ab782653556019cceebcb57976bdd0",
+    "src/dasp_nids/cli.py": "2683fc83b20358a977a4c704f23bc826f51229455dea59984703a2c4c3cf2c4f",
+    "src/dasp_nids/config.py": "1107086c7098468e88c1e92db68fb04787ed9273e7a4c04f40e3aea5f3b99266",
+    "src/dasp_nids/dasp_v2.py": "714b00880759ce66bc106445c529bbed016efb47b20b198a744aa0b3b914d9d1",
+    "src/dasp_nids/data.py": "c72740cca6c94e7bf725a124622f5b4735aebd5a91cc75f7528240dd30e58ac6",
+    "src/dasp_nids/drift.py": "cb4c60fc0a07bc0886b7a4e071d16eaa96c1ddf44b8843e25dce0eb8fff135ce",
+    "src/dasp_nids/feature_groups.py": "4c11fcd552f4d1cca0d07276dc0cb39750cc04a72ed2e009bd8a6fac89172bae",
+    "src/dasp_nids/memory.py": "b80205531181ce89cf1bbe289c23ff4d269f42182b89da02907e83fcef76c2b3",
+    "src/dasp_nids/metrics.py": "0aea7deb7ef58adfaaa226ffc9a6fda2a70a2617829f0c69ff0b5a55de967632",
+    "src/dasp_nids/model.py": "4bb13179197c4eaade144cdccaa3151079790313aaea721a32c86ae204d0d189",
+    "src/dasp_nids/original_review.py": "cdf6fa9ed71dc11dac7823a2cc02d85990d96c538bd026c187c91b3f398cec50",
+    "src/dasp_nids/revision.py": "1839a521b1a19736246d9084537c28e97d431a42864b47578db0f007c334d1ec",
+    "src/dasp_nids/runner.py": "0dbb0ed200edae45d370702aa0982a8bf0e51efb906a3c565b2f76f8b3da98c2",
+    "src/dasp_nids/sota_adapters.py": "a2aeb0aafea838d529441d7d5bc7f89743ef0d3d9fdf16292346e2bba60ee8e7",
+    "src/dasp_nids/verified_propagation.py": "7623db8644a8b0551524cc7e9fcb14a1477028a60b808a30f40a8a9371ccdce7",
+    "tools/run_jtit_closure_pilot.py": "48956e6d6710e97bb7b943e470675d8e6dd0ea6f5196f6717d50574dfd7078ed",
+    "tools/run_jtit_revision.py": "9d3681add0776828627e225856b65a902a95294b4dc529c22371bef8f2ef3d53",
+    "tools/run_original_review.py": "1f6e1bf41d47a289cced56d0e094e0b8067afe505bcf98a947540c38e3ffb592",
+    "tools/run_dasp_v2.py": "d7375911456f8b6551bc507ddaa22db5ba050f0fbf74b9fb753108bf8f20c3a5"
+  },
+  "python": "3.12.7 (tags/v3.12.7:0b05ead, Oct  1 2024, 03:06:41) [MSC v.1941 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "torch": "2.6.0+cu124",
+    "numpy": "2.4.6",
+    "scikit-learn": "1.9.1",
+    "pandas": "2.3.3",
+    "scipy": "1.18.1"
+  },
+  "planned_runs": 44,
+  "inputs": [
+    {
+      "path": "<REPOSITORY_ROOT>\\configs\\modular_dasp_main.yaml",
+      "sha256": "e3e63f554cdbc9af6b0f0328a7811b4aee5949824d717eea68f002480780eb1c"
+    },
+    {
+      "path": "<REPOSITORY_ROOT>\\results_snapshot\\dev\\dev_selection.json",
+      "sha256": "0307231230f64bbf2bf1bf37ab3f93b31fc377e5d95b0cf7f59955ac27f30c6f"
+    },
+    {
+      "path": "<PREPARED_ROOT>\\natural\\nf-cse-cic-ids2018-v3\\Natural-Chronological\\stream_seed3001.npz",
+      "sha256": "e75d4765473daf056293cc2ef5c3ef95805bb22b7f80eea47afc7043b18d4d8a"
+    },
+    {
+      "path": "<PREPARED_ROOT>\\natural\\nf-ton-iot-v3\\Natural-Chronological\\stream_seed3001.npz",
+      "sha256": "1f848da89303d356db371d1c7a3a1ccd8fbbf5fef5f235b5cd877dc4778ff264"
+    }
+  ],
+  "execution": {
+    "completed_runs": 44,
+    "elapsed_training_loop_seconds": 739.1,
+    "threads_per_run": 1,
+    "device": "cpu",
+    "resume_receipts_validated": true,
+    "independent_confirmation": false
+  }
+}
